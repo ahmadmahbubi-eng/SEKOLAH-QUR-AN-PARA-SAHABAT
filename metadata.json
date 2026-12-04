@@ -1,0 +1,8 @@
+{
+  "name": "SQPS Digital Ecosystem — Sekolah Qur'an Para Sahabat",
+  "description": "Ekosistem Digital Multi-Kampus dan Sistem Manajemen Terpusat Sekolah Qur'an Para Sahabat (SQPS) untuk Pelayangan, Kampung Baru, dan Muara Bulian.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

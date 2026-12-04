@@ -1,0 +1,24 @@
+-- ============================================================================
+-- SQPS DIGITAL ECOSYSTEM V1.0 — MIGRATION TEMPLATE
+-- ============================================================================
+-- Gunakan folder supabase/migrations/ untuk perubahan skema berikutnya
+-- secara inkremental dan non-destruktif setelah setup.sql dijalankan.
+--
+-- Contoh Bootstrap Super Admin Pertama (jalankan secara manual di Supabase SQL Editor
+-- setelah akun email Super Admin dibuat melalui Supabase Auth -> Users):
+--
+-- INSERT INTO public.profiles (id, email, full_name, account_status, mfa_enforced)
+-- SELECT id, email, 'Super Admin Pusat SQPS', 'ACTIVE', TRUE
+-- FROM auth.users
+-- WHERE email = 'superadmin@domain-resmi-sqps.sch.id'
+-- ON CONFLICT (id) DO NOTHING;
+--
+-- INSERT INTO public.admin_assignments (user_id, role_id, campus_id, education_unit_id, is_active)
+-- SELECT p.id, r.id, NULL, NULL, TRUE
+-- FROM public.profiles p
+-- JOIN public.roles r ON r.code = 'SUPER_ADMIN'
+-- WHERE p.email = 'superadmin@domain-resmi-sqps.sch.id'
+-- AND NOT EXISTS (
+--   SELECT 1 FROM public.admin_assignments aa
+--   WHERE aa.user_id = p.id AND aa.role_id = r.id
+-- );

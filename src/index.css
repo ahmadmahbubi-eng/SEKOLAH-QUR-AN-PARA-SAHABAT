@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --sqps-primary: #06452D;
+    --sqps-accent: #C6A568;
+    --sqps-ivory: #FAF8F2;
+    --sqps-navy: #172B3A;
+    --sqps-white: #FFFFFF;
+    --sqps-display-font: "Playfair Display", Georgia, serif;
+    --sqps-body-font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --sqps-mono-font: "IBM Plex Mono", ui-monospace, monospace;
+    --sqps-base-size: 16px;
+  }
+
+  html {
+    font-family: var(--sqps-body-font);
+    font-size: var(--sqps-base-size);
+    background-color: var(--sqps-ivory);
+    color: var(--sqps-navy);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-serif-editorial {
+    font-family: var(--sqps-display-font);
+    text-wrap: balance;
+  }
+
+  .font-mono-data {
+    font-family: var(--sqps-mono-font);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Subtle Islamic geometric hairline motif used sparingly for section dividers */
+.sqps-hairline-gold {
+  background: linear-gradient(90deg, transparent 0%, rgba(198, 165, 104, 0.55) 20%, rgba(198, 165, 104, 0.55) 80%, transparent 100%);
+  height: 1px;
+}

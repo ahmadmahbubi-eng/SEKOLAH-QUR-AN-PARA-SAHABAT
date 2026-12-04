@@ -12,14 +12,14 @@ import {
   sanitizeServerHtml,
   validateUploadMetadata,
   verifyTokenConstantTime,
-} from './security.ts';
-import { createInitialPreviewStore, type PreviewStoreState } from './seedPreviewData.ts';
+} from './security.js';
+import { createInitialPreviewStore, type PreviewStoreState } from './seedPreviewData.js';
 import {
   getSupabaseServiceClient,
   isPreviewModeAllowed,
   isSupabaseEnvConfigured,
   runHealthDiagnostics,
-} from './supabaseClient.ts';
+} from './supabaseClient.js';
 import type {
   AdmissionStatus,
   AuditLogItem,
@@ -29,7 +29,7 @@ import type {
   PublicBootstrapPayload,
   RoleCode,
   VerifiedAdminSession,
-} from '../types/sqps';
+} from '../types/sqps.js';
 
 // Singleton in-memory state for Preview Mode (strictly blocked in production)
 const previewStore: PreviewStoreState = createInitialPreviewStore();
@@ -302,6 +302,7 @@ function getPublicBootstrapData(): PublicBootstrapPayload {
 
 export function createSqpsApp() {
   const app = express();
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(express.json({ limit: '2mb' }));
 

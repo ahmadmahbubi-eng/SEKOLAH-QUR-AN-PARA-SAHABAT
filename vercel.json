@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/index.ts": {
-      "runtime": "@vercel/node@5.3.0"
+      "maxDuration": 30
     }
   },
   "headers": [
@@ -17,16 +17,17 @@
       ]
     },
     {
-      "source": "/admin/(.*)",
+      "source": "/admin(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }
       ]
     }
   ],
   "rewrites": [
+    { "source": "/api", "destination": "/api/index.ts" },
     { "source": "/api/(.*)", "destination": "/api/index.ts" },
     { "source": "/sitemap.xml", "destination": "/api/index.ts" },
     { "source": "/robots.txt", "destination": "/api/index.ts" },
-    { "source": "/((?!api/|assets/|src/assets/|sitemap\\.xml|robots\\.txt).*)", "destination": "/index.html" }
+    { "source": "/((?!api(?:/|$)|assets/|src/assets/|sitemap\\.xml|robots\\.txt).*)", "destination": "/index.html" }
   ]
 }

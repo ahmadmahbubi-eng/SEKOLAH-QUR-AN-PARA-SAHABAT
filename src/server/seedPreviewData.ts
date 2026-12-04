@@ -21,7 +21,7 @@ import type {
   SocialAccount,
   SocialPost,
   ThemeSettings,
-} from '../types/sqps';
+} from '../types/sqps.js';
 
 // Generated editorial visual URLs (replaceable via Smart Media Center; never claimed as real campus photos)
 export const EDITORIAL_VISUALS = {

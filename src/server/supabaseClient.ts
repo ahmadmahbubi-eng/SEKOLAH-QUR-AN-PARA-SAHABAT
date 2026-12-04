@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { ApiHealthResponse } from '../types/sqps';
+import type { ApiHealthResponse } from '../types/sqps.js';
 
 export function isSupabaseEnvConfigured(): boolean {
   return Boolean(

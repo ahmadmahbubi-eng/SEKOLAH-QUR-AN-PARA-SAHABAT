@@ -4,6 +4,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   Calendar,
+  Check,
+  Download,
   ExternalLink,
   FileText,
   MapPin,
@@ -14,6 +16,7 @@ import {
 import { useSqps } from '../context/SqpsContext';
 import { usePageSeo } from '../lib/seo';
 import { buildWhatsappUrl, formatOperationalStatus, sanitizeHtmlForRender } from '../lib/api';
+import { OFFICIAL_ASSETS, OFFICIAL_BROCHURE_SPMB_2027 } from '../lib/officialBranding';
 import { PublicLayout } from '../components/public/PublicLayout';
 import { MediaFrame } from '../components/public/MediaFrame';
 import { OurSchoolStoriesSection } from '../components/public/OurSchoolStoriesSection';
@@ -22,7 +25,7 @@ export function CampusesDirectoryPage() {
   const { data } = useSqps();
   usePageSeo({
     title: 'Jaringan Kampus — Sekolah Qur’an Para Sahabat (SQPS)',
-    description: 'Daftar kampus resmi Sekolah Qur’an Para Sahabat beserta jenjang pendidikan TK, SD, SMP, dan SMA.',
+    description: 'Daftar kampus resmi SQPS: Pelayangan (TK & SD), Kampung Baru (TK–SMA), dan Muara Bulian (TK–SMA).',
   });
 
   const campuses = data?.campuses || [];
@@ -31,68 +34,59 @@ export function CampusesDirectoryPage() {
 
   return (
     <PublicLayout>
-      <section className="py-16 lg:py-20">
+      <section className="py-12 lg:py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl pb-10 border-b border-[#172B3A]/10">
-            <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">Jaringan Kampus</p>
-            <h1 className="font-serif-editorial text-3xl sm:text-5xl font-semibold text-[#172B3A] mt-2">
-              Pilih Kampus Sekolah Qur’an Para Sahabat
+          <div className="max-w-2xl pb-8 border-b border-[#003D25]/10">
+            <p className="text-xs font-bold text-[#008D43]">Jaringan Multi-Kampus</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#003D25] mt-1">
+              Kampus Resmi Sekolah Qur’an Para Sahabat
             </h1>
-            <p className="text-sm sm:text-base text-[#172B3A]/75 mt-3 leading-relaxed">
-              Seluruh kampus dikelola dalam satu sistem terpusat namun memiliki layanan operasional, jenjang pendidikan, dan kontak admin resmi yang independen.
+            <p className="text-sm text-[#17251D]/75 mt-2 leading-relaxed">
+              Setiap kampus memiliki halaman resmi, rincian biaya independen, jenjang pendidikan, dan admin layanan yang terhubung dalam satu ekosistem SQPS.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
             {campuses.map((campus) => {
               const campusUnits = units.filter((u) => u.campus_id === campus.id);
               const campusContacts = contacts.filter((c) => c.campus_id === campus.id && c.is_active);
               return (
                 <article
                   key={campus.id}
-                  className="bg-white border border-[#172B3A]/12 rounded-lg overflow-hidden flex flex-col justify-between"
+                  className="bg-[#F5F8F5] border border-[#003D25]/12 rounded-xl overflow-hidden flex flex-col justify-between"
                 >
-                  <div>
-                    <MediaFrame
-                      src={campus.hero_image_url}
-                      alt={campus.full_name}
-                      aspectClass="aspect-[16/10]"
-                    />
-                    <div className="p-6 space-y-3">
-                      <div className="flex items-center justify-between text-xs text-[#172B3A]/60">
-                        <span className="font-mono-data">{campus.code}</span>
-                        <span>{formatOperationalStatus(campus.operational_status)}</span>
-                      </div>
-                      <h2 className="font-serif-editorial text-2xl font-semibold text-[#172B3A]">
-                        {campus.short_name}
-                      </h2>
-                      <p className="text-xs text-[#172B3A]/65 inline-flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-[#06452D]" />
-                        {campus.location_label}
-                      </p>
-                      <p className="text-sm text-[#172B3A]/75 leading-relaxed">{campus.description}</p>
-                      <div className="pt-3 flex flex-wrap gap-2">
-                        {campusUnits.map((u) => (
-                          <Link
-                            key={u.id}
-                            to={`/kampus/${campus.slug}/${u.slug}`}
-                            className="px-2.5 py-1 text-xs font-medium bg-[#FAF8F2] border border-[#172B3A]/12 rounded hover:border-[#06452D] text-[#06452D]"
-                          >
-                            {u.level_code}
-                          </Link>
-                        ))}
-                      </div>
+                  <div className="p-6 space-y-3">
+                    <div className="flex items-center justify-between text-xs text-[#17251D]/65">
+                      <span className="font-mono-data font-bold text-[#008D43]">{campus.code}</span>
+                      <span>{formatOperationalStatus(campus.operational_status)}</span>
+                    </div>
+                    <h2 className="font-display text-xl font-bold text-[#003D25]">{campus.short_name}</h2>
+                    <p className="text-xs text-[#17251D]/75 flex items-start gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#008D43] shrink-0 mt-0.5" />
+                      <span>{campus.address || campus.location_label}</span>
+                    </p>
+                    <p className="text-xs sm:text-sm text-[#17251D]/75 leading-relaxed">{campus.description}</p>
+                    <div className="pt-2 flex flex-wrap gap-2">
+                      {campusUnits.map((u) => (
+                        <Link
+                          key={u.id}
+                          to={`/kampus/${campus.slug}/${u.slug}`}
+                          className="px-3 py-1 text-xs font-bold bg-white border border-[#003D25]/15 rounded-lg hover:border-[#008D43] text-[#003D25]"
+                        >
+                          {u.level_code}
+                        </Link>
+                      ))}
                     </div>
                   </div>
-                  <div className="p-6 pt-4 border-t border-[#172B3A]/10 flex items-center justify-between gap-3">
+                  <div className="px-6 py-4 bg-white border-t border-[#003D25]/10 flex items-center justify-between gap-3">
                     <Link
                       to={`/kampus/${campus.slug}`}
-                      className="text-sm font-semibold text-[#06452D] hover:underline inline-flex items-center gap-1"
+                      className="text-xs sm:text-sm font-bold text-[#008D43] hover:underline inline-flex items-center gap-1"
                     >
-                      <span>Buka Kampus</span>
+                      <span>Buka Halaman Kampus</span>
                       <ArrowRight className="w-4 h-4" />
                     </Link>
-                    <span className="text-xs text-[#172B3A]/60">{campusContacts.length} Kontak Resmi</span>
+                    <span className="text-xs text-[#17251D]/60">{campusContacts.length} Admin</span>
                   </div>
                 </article>
               );
@@ -109,55 +103,45 @@ export function AboutPage() {
   const org = data?.organization;
   usePageSeo({
     title: 'Tentang Kami — Sekolah Qur’an Para Sahabat (SQPS)',
-    description: org?.description || 'Mengenal visi, motto, dan prinsip pendidikan Sekolah Qur’an Para Sahabat.',
+    description: org?.description || 'Mengenal visi, motto, komitmen pendidikan, dan jaringan kampus Sekolah Qur’an Para Sahabat.',
   });
 
   return (
     <PublicLayout>
-      <section className="py-16 lg:py-24">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="space-y-4 pb-8 border-b border-[#172B3A]/12">
-            <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">Tentang SQPS</p>
-            <h1 className="font-serif-editorial text-3xl sm:text-5xl font-semibold text-[#172B3A]">
+      <section className="py-12 lg:py-16 bg-white">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="space-y-3 pb-7 border-b border-[#003D25]/12">
+            <img
+              src={org?.logo_url || OFFICIAL_ASSETS.mainLogo}
+              alt="Logo Resmi Sekolah Qur'an Para Sahabat"
+              referrerPolicy="no-referrer"
+              className="h-16 sm:h-20 w-auto max-w-[280px] object-contain"
+            />
+            <p className="text-xs font-bold text-[#008D43]">Tentang SQPS · TK, SD, SMP & SMA Non Asrama</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#003D25]">
               {org?.official_name || "Sekolah Qur'an Para Sahabat"}
             </h1>
-            <p className="font-serif-editorial italic text-2xl text-[#06452D]">
-              “{org?.motto || 'Mencintai Allah dan Rasul Sekokoh Para Sahabat.'}”
+            <p className="text-lg sm:text-xl font-bold text-[#008D43]">
+              “{org?.motto || 'Mencintai Allah dan Rasul Sekokoh Para Sahabat'}”
             </p>
           </div>
 
-          <div className="space-y-6 text-base text-[#172B3A]/80 leading-relaxed">
+          <div className="space-y-4 text-sm sm:text-base text-[#17251D]/85 leading-relaxed">
             <p>{org?.description}</p>
-            <p className="font-medium text-[#172B3A]">
-              Tagline Pendidikan: {org?.tagline}
-            </p>
-            <p className="text-sm text-[#172B3A]/70">
-              Visi Ekosistem: {org?.vision}
+            <p className="font-bold text-[#003D25]">
+              {org?.tagline || 'Tumbuh dengan Adab, Cerdas dengan Ilmu, Mulia dengan Al-Qur’an.'} ·{' '}
+              <span className="text-[#008D43]">{OFFICIAL_BROCHURE_SPMB_2027.qualitySlogan}</span>
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-[#172B3A]/12">
-            {[
-              {
-                num: '01',
-                title: 'Mengutamakan Adab Sebelum Ilmu',
-                body: 'Setiap aktivitas pembelajaran diawali dengan penanaman adab, penghormatan kepada ilmu, dan akhlak mulia.',
-              },
-              {
-                num: '02',
-                title: 'Pendidikan dengan Keteladanan',
-                body: 'Guru hadir sebagai uswah hasanah yang membimbing anak melalui sikap lembut, konsisten, dan amanah.',
-              },
-              {
-                num: '03',
-                title: 'Pembinaan Sesuai Perkembangan Anak',
-                body: 'Kurikulum disusun bertahap dan ramah anak dari jenjang TK, SD, SMP, hingga SMA bersama sinergi orang tua.',
-              },
-            ].map((item) => (
-              <div key={item.num} className="bg-white border border-[#172B3A]/10 rounded-lg p-6">
-                <p className="font-mono-data text-xs text-[#C6A568]">{item.num}</p>
-                <h2 className="font-serif-editorial text-lg font-semibold text-[#172B3A] mt-2">{item.title}</h2>
-                <p className="text-xs text-[#172B3A]/75 mt-2 leading-relaxed">{item.body}</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#003D25]/12">
+            {OFFICIAL_BROCHURE_SPMB_2027.educationCommitments.map((item) => (
+              <div key={item.num} className="bg-[#F5F8F5] border border-[#003D25]/10 rounded-xl p-5 flex items-start gap-3">
+                <span className="font-mono-data text-xs font-bold text-[#C4A353] mt-0.5">{item.num}</span>
+                <div>
+                  <p className="text-sm font-bold text-[#003D25]">{item.title}</p>
+                  <p className="text-xs text-[#17251D]/75 mt-1 leading-relaxed">{item.description}</p>
+                </div>
               </div>
             ))}
           </div>
@@ -171,43 +155,75 @@ export function ProgramsPage() {
   const { data } = useSqps();
   usePageSeo({
     title: 'Program & Kurikulum — Sekolah Qur’an Para Sahabat (SQPS)',
-    description: 'Pilar kurikulum berbasis Al-Qur’an, adab, akhlak, bahasa, akademik, dan pengembangan potensi SQPS.',
+    description: 'Program unggulan TK (13 program), SD (14 program), target tahfizh berjenjang TK hingga SMA, dan pilar kurikulum SQPS.',
   });
 
   const programs = data?.programs || [];
 
   return (
     <PublicLayout>
-      <section className="py-16 lg:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl pb-10 border-b border-[#172B3A]/10">
-            <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">
-              Kurikulum & Program Pendidikan
-            </p>
-            <h1 className="font-serif-editorial text-3xl sm:text-5xl font-semibold text-[#172B3A] mt-2">
+      <section className="py-12 lg:py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="max-w-3xl pb-7 border-b border-[#003D25]/10">
+            <p className="text-xs font-bold text-[#008D43]">Kurikulum & Program Pendidikan</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#003D25] mt-1">
               Program Pendidikan Terpadu SQPS
             </h1>
-            <p className="text-sm sm:text-base text-[#172B3A]/75 mt-3 leading-relaxed">
-              Menampilkan program pendidikan yang telah dikonfirmasi dan dipublikasikan. Program pengembangan khusus seperti Robotik, STEAM, Literasi Digital, Rihlah, dan Parenting diaktifkan secara independen per kampus dan jenjang melalui dashboard pengelola.
+            <p className="text-sm text-[#17251D]/75 mt-2 leading-relaxed">
+              Menggabungkan tahsin & tahfizh terukur, pembiasaan adab dan akhlak, bahasa Arab aktif, akademik dasar, kreativitas, dan teknologi secara bertahap.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {programs.map((prog) => (
-              <div
-                key={prog.id}
-                className="bg-white border border-[#172B3A]/10 rounded-lg p-6 flex flex-col justify-between gap-3"
-              >
-                <div>
-                  <p className="font-mono-data text-xs text-[#C6A568]">Pilar {prog.category_code}</p>
-                  <h2 className="font-serif-editorial text-xl font-semibold text-[#172B3A] mt-1.5">
-                    {prog.title}
-                  </h2>
-                  <p className="text-sm text-[#172B3A]/75 mt-2.5 leading-relaxed">{prog.summary}</p>
-                </div>
-              </div>
-            ))}
+          {/* Official TK & SD Programs */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-[#F5F8F5] border border-[#003D25]/12 rounded-xl p-6 space-y-4">
+              <h2 className="font-display text-xl font-bold text-[#003D25]">
+                Program Unggulan TK ({OFFICIAL_BROCHURE_SPMB_2027.tkPrograms.length} Program)
+              </h2>
+              <ul className="space-y-2 text-sm text-[#17251D]/85">
+                {OFFICIAL_BROCHURE_SPMB_2027.tkPrograms.map((p) => (
+                  <li key={p} className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-[#008D43] shrink-0 mt-0.5" />
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="bg-[#F5F8F5] border border-[#003D25]/12 rounded-xl p-6 space-y-4">
+              <h2 className="font-display text-xl font-bold text-[#003D25]">
+                Program Unggulan SD ({OFFICIAL_BROCHURE_SPMB_2027.sdPrograms.length} Program)
+              </h2>
+              <ul className="space-y-2 text-sm text-[#17251D]/85">
+                {OFFICIAL_BROCHURE_SPMB_2027.sdPrograms.map((p) => (
+                  <li key={p} className="flex items-start gap-2">
+                    <Check className="w-4 h-4 text-[#008D43] shrink-0 mt-0.5" />
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
+
+          {/* Dynamic DB Curriculum Pillars */}
+          {programs.length > 0 && (
+            <div className="space-y-4">
+              <h2 className="font-display text-2xl font-bold text-[#003D25]">Pilar Kurikulum Jaringan SQPS</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {programs.map((prog) => (
+                  <div
+                    key={prog.id}
+                    className="bg-white border border-[#003D25]/12 rounded-xl p-5 flex flex-col justify-between gap-2"
+                  >
+                    <div>
+                      <p className="font-mono-data text-xs font-bold text-[#008D43]">{prog.category_code}</p>
+                      <h3 className="font-display text-lg font-bold text-[#003D25] mt-1">{prog.title}</h3>
+                      <p className="text-xs sm:text-sm text-[#17251D]/75 mt-2 leading-relaxed">{prog.summary}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </PublicLayout>
@@ -260,23 +276,21 @@ export function NewsPage() {
 
   return (
     <PublicLayout>
-      <section className="py-16 lg:py-20">
+      <section className="py-12 lg:py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#172B3A]/10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-7 border-b border-[#003D25]/10">
             <div>
-              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">
-                Berita & Artikel Pendidikan
-              </p>
-              <h1 className="font-serif-editorial text-3xl sm:text-5xl font-semibold text-[#172B3A] mt-2">
+              <p className="text-xs font-bold text-[#008D43]">Berita & Artikel Pendidikan</p>
+              <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#003D25] mt-1">
                 Kabar Sekolah Qur’an Para Sahabat
               </h1>
             </div>
-            <div className="flex flex-wrap gap-1 p-1 bg-white border border-[#172B3A]/10 rounded-lg">
+            <div className="flex flex-wrap gap-1 p-1 bg-[#F5F8F5] border border-[#003D25]/12 rounded-lg">
               <button
                 type="button"
                 onClick={() => setCampusFilter('all')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md ${
-                  campusFilter === 'all' ? 'bg-[#06452D] text-white' : 'text-[#172B3A]/70'
+                className={`px-3 py-1.5 text-xs font-bold rounded-md ${
+                  campusFilter === 'all' ? 'bg-[#003D25] text-white' : 'text-[#17251D]/75'
                 }`}
               >
                 Semua
@@ -284,8 +298,8 @@ export function NewsPage() {
               <button
                 type="button"
                 onClick={() => setCampusFilter('central')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md ${
-                  campusFilter === 'central' ? 'bg-[#06452D] text-white' : 'text-[#172B3A]/70'
+                className={`px-3 py-1.5 text-xs font-bold rounded-md ${
+                  campusFilter === 'central' ? 'bg-[#003D25] text-white' : 'text-[#17251D]/75'
                 }`}
               >
                 Pusat
@@ -295,8 +309,8 @@ export function NewsPage() {
                   key={c.id}
                   type="button"
                   onClick={() => setCampusFilter(c.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md ${
-                    campusFilter === c.id ? 'bg-[#06452D] text-white' : 'text-[#172B3A]/70'
+                  className={`px-3 py-1.5 text-xs font-bold rounded-md ${
+                    campusFilter === c.id ? 'bg-[#003D25] text-white' : 'text-[#17251D]/75'
                   }`}
                 >
                   {c.short_name.replace('SQPS ', '')}
@@ -306,22 +320,22 @@ export function NewsPage() {
           </div>
 
           {selectedArticle ? (
-            <article className="mt-10 max-w-3xl mx-auto bg-white border border-[#172B3A]/12 rounded-lg overflow-hidden">
+            <article className="mt-8 max-w-3xl mx-auto bg-[#F5F8F5] border border-[#003D25]/12 rounded-xl overflow-hidden">
               <MediaFrame
                 src={selectedArticle.featured_image_url}
                 alt={selectedArticle.title}
                 aspectClass="aspect-[16/9]"
               />
-              <div className="p-6 sm:p-10 space-y-5">
+              <div className="p-6 sm:p-8 space-y-4">
                 <button
                   type="button"
                   onClick={() => setSearchParams({})}
-                  className="text-xs font-medium text-[#06452D] hover:underline"
+                  className="text-xs font-bold text-[#008D43] hover:underline"
                 >
                   ← Kembali ke Daftar Berita
                 </button>
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#172B3A]/60">
-                  <span>{selectedArticle.category}</span>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#17251D]/60">
+                  <span className="font-semibold text-[#008D43]">{selectedArticle.category}</span>
                   <span aria-hidden="true">·</span>
                   <span>{selectedArticle.author_name}</span>
                   <span aria-hidden="true">·</span>
@@ -333,21 +347,21 @@ export function NewsPage() {
                     })}
                   </span>
                 </div>
-                <h2 className="font-serif-editorial text-3xl font-semibold text-[#172B3A]">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#003D25]">
                   {selectedArticle.title}
                 </h2>
                 <div
-                  className="prose prose-sm sm:prose-base max-w-none text-[#172B3A]/85 leading-relaxed space-y-4"
+                  className="prose prose-sm sm:prose-base max-w-none text-[#17251D]/85 leading-relaxed space-y-4"
                   dangerouslySetInnerHTML={{ __html: sanitizeHtmlForRender(selectedArticle.content_html) }}
                 />
               </div>
             </article>
           ) : (
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filtered.map((art) => (
                 <article
                   key={art.id}
-                  className="bg-white border border-[#172B3A]/12 rounded-lg overflow-hidden flex flex-col justify-between"
+                  className="bg-[#F5F8F5] border border-[#003D25]/12 rounded-xl overflow-hidden flex flex-col justify-between"
                 >
                   <div>
                     <MediaFrame
@@ -355,23 +369,21 @@ export function NewsPage() {
                       alt={art.title}
                       aspectClass="aspect-[16/10]"
                     />
-                    <div className="p-6">
-                      <div className="flex items-center gap-2 text-xs text-[#172B3A]/60">
-                        <span>{art.category}</span>
+                    <div className="p-5">
+                      <div className="flex items-center gap-2 text-xs text-[#17251D]/60">
+                        <span className="font-semibold text-[#008D43]">{art.category}</span>
                         <span aria-hidden="true">·</span>
                         <span>{campuses.find((c) => c.id === art.campus_id)?.short_name || 'SQPS Pusat'}</span>
                       </div>
-                      <h2 className="font-serif-editorial text-xl font-semibold text-[#172B3A] mt-2">
-                        {art.title}
-                      </h2>
-                      <p className="text-sm text-[#172B3A]/75 mt-2 line-clamp-3">{art.excerpt}</p>
+                      <h2 className="font-display text-lg font-bold text-[#003D25] mt-1.5">{art.title}</h2>
+                      <p className="text-xs sm:text-sm text-[#17251D]/75 mt-2 line-clamp-3">{art.excerpt}</p>
                     </div>
                   </div>
-                  <div className="px-6 pb-6">
+                  <div className="px-5 pb-5">
                     <button
                       type="button"
                       onClick={() => setSearchParams({ artikel: art.slug })}
-                      className="text-xs font-semibold text-[#06452D] hover:underline inline-flex items-center gap-1"
+                      className="text-xs font-bold text-[#008D43] hover:underline inline-flex items-center gap-1"
                     >
                       <span>Baca Selengkapnya</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -393,7 +405,7 @@ export function CalendarPage() {
 
   usePageSeo({
     title: 'Kalender Akademik — SQPS',
-    description: 'Jadwal agenda pendidikan, penerimaan siswa baru, parenting, dan kegiatan resmi Sekolah Qur’an Para Sahabat.',
+    description: 'Jadwal agenda pendidikan, SPMB 2027/2028, parenting, dan kegiatan resmi Sekolah Qur’an Para Sahabat.',
   });
 
   const campuses = data?.campuses || [];
@@ -403,20 +415,20 @@ export function CalendarPage() {
 
   return (
     <PublicLayout>
-      <section className="py-16 lg:py-20">
+      <section className="py-12 lg:py-16 bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-[#172B3A]/10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-7 border-b border-[#003D25]/10">
             <div>
-              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">Kalender Akademik</p>
-              <h1 className="font-serif-editorial text-3xl sm:text-4xl font-semibold text-[#172B3A] mt-2">
-                Agenda Pendidikan & PPDB SQPS
+              <p className="text-xs font-bold text-[#008D43]">Kalender Akademik</p>
+              <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#003D25] mt-1">
+                Agenda Pendidikan & SPMB {OFFICIAL_BROCHURE_SPMB_2027.academicYear}
               </h1>
             </div>
             <select
               value={campusFilter}
               onChange={(e) => setCampusFilter(e.target.value)}
               aria-label="Filter kampus kalender akademik"
-              className="px-3.5 py-2 text-sm bg-white border border-[#172B3A]/15 rounded-md"
+              className="px-3.5 py-2 text-sm bg-white border border-[#003D25]/20 rounded-lg"
             >
               <option value="all">Semua Kampus</option>
               {campuses.map((c) => (
@@ -427,28 +439,28 @@ export function CalendarPage() {
             </select>
           </div>
 
-          <div className="mt-8 divide-y divide-[#172B3A]/10 bg-white border border-[#172B3A]/12 rounded-lg">
+          <div className="mt-7 divide-y divide-[#003D25]/10 bg-[#F5F8F5] border border-[#003D25]/12 rounded-xl">
             {events.length === 0 ? (
-              <p className="p-8 text-sm text-[#172B3A]/65 text-center">Belum ada agenda dipublikasikan untuk filter ini.</p>
+              <p className="p-8 text-sm text-[#17251D]/65 text-center">Belum ada agenda untuk filter ini.</p>
             ) : (
               events.map((ev) => (
-                <div key={ev.id} className="p-6 flex flex-col sm:flex-row sm:items-start gap-5">
+                <div key={ev.id} className="p-5 flex flex-col sm:flex-row sm:items-start gap-4">
                   <div className="sm:w-40 shrink-0">
-                    <p className="font-mono-data text-sm font-semibold text-[#06452D] inline-flex items-center gap-1.5">
-                      <Calendar className="w-4 h-4 text-[#C6A568]" />
+                    <p className="font-mono-data text-sm font-bold text-[#008D43] inline-flex items-center gap-1.5">
+                      <Calendar className="w-4 h-4" />
                       <span>{ev.start_date}</span>
                     </p>
                     {ev.end_date && (
-                      <p className="font-mono-data text-xs text-[#172B3A]/55 mt-0.5">s.d. {ev.end_date}</p>
+                      <p className="font-mono-data text-xs text-[#17251D]/60 mt-0.5">s.d. {ev.end_date}</p>
                     )}
                   </div>
                   <div className="flex-1">
-                    <p className="text-xs text-[#172B3A]/55 capitalize">
+                    <p className="text-xs text-[#17251D]/60 capitalize">
                       {ev.category.replace('_', ' ')} ·{' '}
                       {campuses.find((c) => c.id === ev.campus_id)?.short_name || 'Seluruh Kampus SQPS'}
                     </p>
-                    <h2 className="font-serif-editorial text-xl font-semibold text-[#172B3A] mt-1">{ev.title}</h2>
-                    <p className="text-sm text-[#172B3A]/75 mt-1.5 leading-relaxed">{ev.description}</p>
+                    <h2 className="font-display text-lg font-bold text-[#003D25] mt-0.5">{ev.title}</h2>
+                    <p className="text-xs sm:text-sm text-[#17251D]/75 mt-1 leading-relaxed">{ev.description}</p>
                   </div>
                 </div>
               ))
@@ -465,8 +477,8 @@ export function BrochuresPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   usePageSeo({
-    title: 'Brosur Digital — SQPS',
-    description: 'Panduan informasi pendidikan dan brosur digital resmi per kampus Sekolah Qur’an Para Sahabat.',
+    title: `Brosur Digital SPMB ${OFFICIAL_BROCHURE_SPMB_2027.academicYear} — SQPS`,
+    description: 'Brosur resmi SPMB Tahun Ajaran 2027/2028 per kampus Sekolah Qur’an Para Sahabat.',
   });
 
   const campuses = data?.campuses || [];
@@ -482,45 +494,57 @@ export function BrochuresPage() {
 
   return (
     <PublicLayout>
-      <section className="py-16 lg:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl pb-10 border-b border-[#172B3A]/10">
-            <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">Brosur Digital</p>
-            <h1 className="font-serif-editorial text-3xl sm:text-4xl font-semibold text-[#172B3A] mt-2">
-              Panduan Pendidikan & Informasi PPDB Per Kampus
+      <section className="py-12 lg:py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="max-w-2xl pb-7 border-b border-[#003D25]/10">
+            <p className="text-xs font-bold text-[#008D43]">Brosur Digital Resmi</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#003D25] mt-1">
+              Brosur SPMB {OFFICIAL_BROCHURE_SPMB_2027.academicYear} Per Kampus
             </h1>
+            <p className="text-sm text-[#17251D]/75 mt-2">
+              Lihat dan unduh brosur resmi yang dikelola langsung oleh Super Admin dan Admin Kampus SQPS.
+            </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {brochures.map((b) => {
               const campus = campuses.find((c) => c.id === b.campus_id);
               const primaryContact = contacts.find((c) => c.campus_id === b.campus_id && c.is_active);
+              const previewSrc = b.cover_image_url || b.file_url || OFFICIAL_ASSETS.spmbBrochure2027;
               return (
                 <div
                   key={b.id}
-                  className="bg-white border border-[#172B3A]/12 rounded-lg p-6 flex flex-col justify-between gap-5"
+                  className="bg-[#F5F8F5] border border-[#003D25]/12 rounded-xl overflow-hidden flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-center justify-between text-xs text-[#172B3A]/60">
-                      <span className="font-mono-data">TA {b.academic_year_label}</span>
-                      <FileText className="w-4 h-4 text-[#06452D]" />
+                    <div className="aspect-[4/3] bg-white overflow-hidden border-b border-[#003D25]/10">
+                      <img
+                        src={previewSrc}
+                        alt={b.title}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover object-top"
+                      />
                     </div>
-                    <h2 className="font-serif-editorial text-xl font-semibold text-[#172B3A] mt-2">
-                      {b.title}
-                    </h2>
-                    <p className="text-sm text-[#172B3A]/75 mt-2 leading-relaxed">{b.description}</p>
+                    <div className="p-5">
+                      <div className="flex items-center justify-between text-xs text-[#17251D]/60">
+                        <span className="font-mono-data font-bold text-[#008D43]">TA {b.academic_year_label}</span>
+                        <FileText className="w-4 h-4 text-[#003D25]" />
+                      </div>
+                      <h2 className="font-display text-lg font-bold text-[#003D25] mt-1.5">{b.title}</h2>
+                      <p className="text-xs sm:text-sm text-[#17251D]/75 mt-1.5 leading-relaxed">{b.description}</p>
+                    </div>
                   </div>
 
-                  <div className="space-y-2.5 pt-4 border-t border-[#172B3A]/10">
+                  <div className="px-5 pb-5 space-y-2">
                     {b.file_url ? (
                       <a
                         href={b.file_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full py-2.5 px-4 text-xs font-semibold bg-[#06452D] text-white rounded-md inline-flex items-center justify-center gap-2"
+                        className="w-full py-2.5 px-4 text-xs font-bold bg-[#008D43] text-white rounded-lg hover:bg-[#007336] inline-flex items-center justify-center gap-2"
                       >
-                        <span>Unduh Brosur PDF</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Buka / Unduh Brosur</span>
                       </a>
                     ) : primaryContact && campus ? (
                       <a
@@ -531,10 +555,10 @@ export function BrochuresPage() {
                         })}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full py-2.5 px-4 text-xs font-semibold bg-[#06452D] text-white rounded-md inline-flex items-center justify-center gap-2"
+                        className="w-full py-2.5 px-4 text-xs font-bold bg-[#008D43] text-white rounded-lg inline-flex items-center justify-center gap-2"
                       >
-                        <MessageCircle className="w-3.5 h-3.5 text-[#C6A568]" />
-                        <span>Hubungi Admin untuk Informasi Biaya & Brosur</span>
+                        <MessageCircle className="w-3.5 h-3.5 text-[#F5ED00]" />
+                        <span>Minta Brosur via WhatsApp</span>
                       </a>
                     ) : null}
 
@@ -542,7 +566,7 @@ export function BrochuresPage() {
                       <button
                         type="button"
                         onClick={() => handleShare(b.id, campus.slug)}
-                        className="w-full py-2 px-4 text-xs font-medium border border-[#172B3A]/15 text-[#172B3A] rounded-md hover:bg-[#FAF8F2] inline-flex items-center justify-center gap-1.5"
+                        className="w-full py-2 px-4 text-xs font-semibold border border-[#003D25]/15 bg-white text-[#003D25] rounded-lg hover:bg-[#F5F8F5] inline-flex items-center justify-center gap-1.5"
                       >
                         <Share2 className="w-3.5 h-3.5" />
                         <span>{copiedId === b.id ? 'Tautan Kampus Disalin' : 'Salin Tautan Kampus'}</span>
@@ -575,44 +599,51 @@ export function ContactPage() {
 
   return (
     <PublicLayout>
-      <section className="py-16 lg:py-20">
+      <section className="py-12 lg:py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl pb-10 border-b border-[#172B3A]/10">
-            <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">
-              Contact Center Resmi SQPS
-            </p>
-            <h1 className="font-serif-editorial text-3xl sm:text-5xl font-semibold text-[#172B3A] mt-2">
+          <div className="max-w-2xl pb-8 border-b border-[#003D25]/10">
+            <p className="text-xs font-bold text-[#008D43]">Contact Center Resmi SQPS</p>
+            <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#003D25] mt-1">
               Terhubung Langsung dengan Admin Setiap Kampus
             </h1>
-            <p className="text-sm sm:text-base text-[#172B3A]/75 mt-3 leading-relaxed">
-              Seluruh nomor kontak di bawah ini bersumber langsung dari database resmi SQPS dan dikelola secara independen oleh masing-masing kampus.
+            <p className="text-sm text-[#17251D]/75 mt-2 leading-relaxed">
+              Seluruh alamat dan nomor WhatsApp berikut merupakan kontak resmi yang dikelola langsung oleh tim SQPS.
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
             {campuses.map((campus) => {
               const campusContacts = contacts.filter((c) => c.campus_id === campus.id && c.is_active);
               const highlighted = initialSlug === campus.slug;
               return (
                 <div
                   key={campus.id}
-                  className={`bg-white rounded-lg p-6 border ${
-                    highlighted ? 'border-[#06452D] ring-1 ring-[#06452D]' : 'border-[#172B3A]/12'
-                  } flex flex-col justify-between gap-6`}
+                  className={`bg-[#F5F8F5] rounded-xl p-6 border ${
+                    highlighted ? 'border-[#008D43] ring-2 ring-[#008D43]/25' : 'border-[#003D25]/12'
+                  } flex flex-col justify-between gap-5`}
                 >
                   <div>
-                    <p className="font-mono-data text-xs text-[#C6A568]">{campus.code}</p>
-                    <h2 className="font-serif-editorial text-2xl font-semibold text-[#172B3A] mt-1">
-                      {campus.short_name}
-                    </h2>
-                    <p className="text-xs text-[#172B3A]/65 mt-1 inline-flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-[#06452D]" />
-                      {campus.location_label}
+                    <p className="font-mono-data text-xs font-bold text-[#008D43]">{campus.code}</p>
+                    <h2 className="font-display text-xl font-bold text-[#003D25] mt-1">{campus.short_name}</h2>
+                    <p className="text-xs text-[#17251D]/75 mt-1.5 flex items-start gap-1.5 leading-relaxed">
+                      <MapPin className="w-3.5 h-3.5 text-[#008D43] shrink-0 mt-0.5" />
+                      <span>{campus.address || campus.location_label}</span>
                     </p>
+                    {campus.google_maps_url && (
+                      <a
+                        href={campus.google_maps_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#008D43] hover:underline"
+                      >
+                        <span>Buka Google Maps</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
 
-                    <div className="mt-6 space-y-3">
+                    <div className="mt-5 space-y-2.5">
                       {campusContacts.length === 0 ? (
-                        <p className="text-xs text-[#172B3A]/60">Kontak belum tersedia untuk kampus ini.</p>
+                        <p className="text-xs text-[#17251D]/60">Kontak belum tersedia untuk kampus ini.</p>
                       ) : (
                         campusContacts.map((ct) => (
                           <a
@@ -624,17 +655,17 @@ export function ContactPage() {
                             })}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="block p-4 bg-[#FAF8F2] border border-[#172B3A]/10 rounded-lg hover:border-[#06452D] transition-colors"
+                            className="block p-4 bg-white border border-[#003D25]/10 rounded-xl hover:border-[#008D43] transition-colors"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-sm font-semibold text-[#172B3A]">{ct.display_name}</span>
-                              <MessageCircle className="w-4 h-4 text-[#06452D]" />
+                              <span className="text-sm font-bold text-[#003D25]">{ct.display_name}</span>
+                              <MessageCircle className="w-4 h-4 text-[#008D43]" />
                             </div>
-                            <p className="font-mono-data text-sm text-[#06452D] mt-1.5 flex items-center gap-1.5">
+                            <p className="font-mono-data text-sm font-bold text-[#008D43] mt-1 flex items-center gap-1.5">
                               <Phone className="w-3.5 h-3.5" />
                               <span>{ct.phone_number}</span>
                             </p>
-                            <p className="text-[11px] text-[#172B3A]/60 mt-1">{ct.service_hours}</p>
+                            <p className="text-[11px] text-[#17251D]/60 mt-1">{ct.service_hours}</p>
                           </a>
                         ))
                       )}
@@ -643,7 +674,7 @@ export function ContactPage() {
 
                   <Link
                     to={`/kampus/${campus.slug}`}
-                    className="text-xs font-semibold text-[#06452D] hover:underline inline-flex items-center gap-1 pt-4 border-t border-[#172B3A]/10"
+                    className="text-xs font-bold text-[#003D25] hover:text-[#008D43] hover:underline inline-flex items-center gap-1 pt-4 border-t border-[#003D25]/10"
                   >
                     <span>Kunjungi Halaman {campus.short_name}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -653,23 +684,22 @@ export function ContactPage() {
             })}
           </div>
 
-          {/* Official Social Accounts Directory */}
-          <div className="mt-14 pt-10 border-t border-[#172B3A]/10">
-            <h2 className="font-serif-editorial text-2xl font-semibold text-[#172B3A]">
+          <div className="mt-12 pt-8 border-t border-[#003D25]/10">
+            <h2 className="font-display text-2xl font-bold text-[#003D25]">
               Akun Media Sosial Resmi SQPS
             </h2>
-            <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
               {socialAccounts.map((acc) => (
                 <a
                   key={acc.id}
                   href={acc.profile_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-4 bg-white border border-[#172B3A]/12 rounded-lg hover:border-[#06452D] transition-colors flex flex-col justify-between gap-2"
+                  className="p-4 bg-[#F5F8F5] border border-[#003D25]/12 rounded-xl hover:border-[#008D43] transition-colors flex flex-col justify-between gap-2"
                 >
-                  <p className="text-xs capitalize text-[#C6A568] font-medium">{acc.platform}</p>
-                  <p className="text-sm font-semibold text-[#172B3A] truncate">{acc.handle}</p>
-                  <span className="text-xs text-[#06452D] inline-flex items-center gap-1">
+                  <p className="text-xs capitalize text-[#008D43] font-bold">{acc.platform}</p>
+                  <p className="text-sm font-bold text-[#003D25] truncate">{acc.handle}</p>
+                  <span className="text-xs font-semibold text-[#17251D]/75 inline-flex items-center gap-1">
                     Buka Profil <ArrowUpRight className="w-3.5 h-3.5" />
                   </span>
                 </a>

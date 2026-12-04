@@ -55,11 +55,12 @@ export interface OrganizationSettings {
   default_language: 'id' | 'en' | 'ar';
   supported_languages: Array<'id' | 'en' | 'ar'>;
   logo_url: string | null;
+  favicon_url?: string | null;
   hero_headline: string;
   hero_subheadline: string;
   hero_mode: 'image' | 'video' | 'slideshow';
-  hero_desktop_image_url: string;
-  hero_mobile_image_url: string;
+  hero_desktop_image_url: string | null;
+  hero_mobile_image_url: string | null;
   hero_video_url: string | null;
   hero_overlay_opacity: number;
   publication_status: PublicationStatus;
@@ -71,14 +72,27 @@ export interface ThemeSettings {
   scope: 'global' | 'campus';
   campus_id: string | null;
   primary_color: string;
+  secondary_color: string;
   accent_color: string;
   background_color: string;
   ink_color: string;
+  heading_color: string;
   surface_color: string;
+  header_color: string;
+  footer_color: string;
+  sidebar_color: string;
+  button_color: string;
   display_font: string;
   body_font: string;
   base_font_size: number;
   border_radius_style: 'sharp' | 'refined' | 'soft';
+  logo_url: string | null;
+  favicon_url: string | null;
+  footer_logo_url?: string | null;
+  hero_background_url: string | null;
+  preset_name: string | null;
+  theme_status: PublicationStatus;
+  draft_config: Partial<ThemeSettings> | null;
   updated_at: string;
 }
 
@@ -142,6 +156,12 @@ export interface CampusEducationUnit {
   curriculum_summary: string | null;
   learning_targets: string | null;
   study_schedule: string | null;
+  accreditation_label?: string | null;
+  accreditation_verified?: boolean;
+  full_day_enabled?: boolean;
+  nap_program_enabled?: boolean;
+  spmb_requirements?: string | null;
+  payment_policy_note?: string | null;
   operational_status: OperationalStatus;
   publication_status: PublicationStatus;
   sort_order: number;
@@ -295,6 +315,7 @@ export interface BrochureItem {
   title: string;
   description: string;
   file_url: string | null;
+  cover_image_url?: string | null;
   is_active: boolean;
   publication_status: PublicationStatus;
 }
@@ -313,13 +334,18 @@ export interface FaqItem {
 export interface FeeItem {
   id: string;
   campus_id: string;
-  education_unit_id: string | null;
+  education_unit_id: string;
   academic_year_label: string;
-  title: string;
+  fee_name: string;
+  fee_category: 'entry_component' | 'monthly_spp';
   amount_idr: number | null;
-  fee_notes: string | null;
-  is_confirmed: boolean;
+  billing_cycle: 'sekali_masuk' | 'bulanan' | 'tahunan' | 'opsional';
+  notes: string | null;
+  discount_notes: string | null;
+  scholarship_notes: string | null;
+  payment_policy_note: string | null;
   publication_status: PublicationStatus;
+  sort_order: number;
 }
 
 export interface AdmissionPeriod {
@@ -393,6 +419,7 @@ export interface AdminUserAccount {
   id: string;
   email: string;
   full_name: string;
+  phone?: string | null;
   account_status: AccountStatus;
   mfa_enforced: boolean;
   assignments: AdminAssignment[];

@@ -38,6 +38,15 @@ export function isSafeHttpUrl(rawUrl: string): boolean {
   }
 }
 
+export function isSafeAssetOrHttpUrl(rawUrl: string): boolean {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('/assets/') && !trimmed.includes('..')) {
+    return /^\/assets\/[a-zA-Z0-9/_(). -]+$/.test(trimmed);
+  }
+  return isSafeHttpUrl(trimmed);
+}
+
 export function isAllowedSocialUrl(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);

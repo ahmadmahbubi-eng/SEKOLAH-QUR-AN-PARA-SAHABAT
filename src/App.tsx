@@ -32,6 +32,7 @@ export default function App() {
           <Route path="/berita" element={<NewsPage />} />
           <Route path="/kalender" element={<CalendarPage />} />
           <Route path="/brosur" element={<BrochuresPage />} />
+          <Route path="/spmb" element={<PpdbPage />} />
           <Route path="/ppdb" element={<PpdbPage />} />
           <Route path="/kontak" element={<ContactPage />} />
 

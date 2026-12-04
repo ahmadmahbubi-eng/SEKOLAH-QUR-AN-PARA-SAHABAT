@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { apiRequest, setApiAuthContext } from '../lib/api';
 import { getSupabaseBrowserClient } from '../lib/supabaseBrowser';
+import { OFFICIAL_ASSETS } from '../lib/officialBranding';
 import type {
   Campus,
   PublicBootstrapPayload,
@@ -59,12 +60,31 @@ export function SqpsProvider({ children }: { children: React.ReactNode }) {
   const applyTheme = useCallback((theme?: ThemeSettings | null) => {
     if (!theme) return;
     const root = document.documentElement;
-    root.style.setProperty('--sqps-primary', theme.primary_color);
-    root.style.setProperty('--sqps-accent', theme.accent_color);
-    root.style.setProperty('--sqps-ivory', theme.background_color);
-    root.style.setProperty('--sqps-navy', theme.ink_color);
-    root.style.setProperty('--sqps-white', theme.surface_color);
-    root.style.setProperty('--sqps-base-size', `${theme.base_font_size}px`);
+    root.style.setProperty('--sqps-primary', theme.primary_color || '#003D25');
+    root.style.setProperty('--sqps-secondary', theme.secondary_color || '#008D43');
+    root.style.setProperty('--sqps-accent', theme.accent_color || '#C4A353');
+    root.style.setProperty('--sqps-bg', theme.background_color || '#FFFFFF');
+    root.style.setProperty('--sqps-surface', theme.surface_color || '#F5F8F5');
+    root.style.setProperty('--sqps-ink', theme.ink_color || '#17251D');
+    root.style.setProperty('--sqps-heading', theme.heading_color || theme.primary_color || '#003D25');
+    root.style.setProperty('--sqps-header', theme.header_color || '#FFFFFF');
+    root.style.setProperty('--sqps-footer', theme.footer_color || theme.primary_color || '#003D25');
+    root.style.setProperty('--sqps-sidebar', theme.sidebar_color || theme.primary_color || '#003D25');
+    root.style.setProperty('--sqps-button', theme.button_color || theme.secondary_color || '#008D43');
+    root.style.setProperty('--sqps-base-size', `${theme.base_font_size || 16}px`);
+
+    if (theme.display_font) {
+      root.style.setProperty('--sqps-display-font', `"${theme.display_font}", "Plus Jakarta Sans", system-ui, sans-serif`);
+    }
+    if (theme.body_font) {
+      root.style.setProperty('--sqps-body-font', `"${theme.body_font}", "Manrope", system-ui, sans-serif`);
+    }
+
+    const faviconHref = theme.favicon_url || OFFICIAL_ASSETS.mainLogo;
+    const iconLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (iconLink && faviconHref) {
+      iconLink.href = faviconHref;
+    }
   }, []);
 
   const refreshPublicData = useCallback(async () => {

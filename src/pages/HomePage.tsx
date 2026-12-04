@@ -4,44 +4,51 @@ import {
   ArrowRight,
   BookOpen,
   Calendar,
-  Compass,
+  Check,
+  Clock,
+  Download,
   FileText,
   GraduationCap,
-  HeartHandshake,
   MapPin,
   MessageCircle,
   Phone,
-  Sparkles,
+  Search,
 } from 'lucide-react';
 import { useSqps } from '../context/SqpsContext';
 import { usePageSeo } from '../lib/seo';
 import { buildWhatsappUrl, formatOperationalStatus } from '../lib/api';
+import {
+  OFFICIAL_ASSETS,
+  OFFICIAL_BROCHURE_SPMB_2027,
+  getOfficialUnitLogo,
+} from '../lib/officialBranding';
 import { PublicLayout } from '../components/public/PublicLayout';
 import { MediaFrame } from '../components/public/MediaFrame';
 import { OurSchoolStoriesSection } from '../components/public/OurSchoolStoriesSection';
-
-const EDITORIAL_QURAN_IMG = '/src/assets/images/sqps_quran_study_1796345999555.jpg';
-const EDITORIAL_CRAFT_IMG = '/src/assets/images/sqps_learning_craft_1796346000989.jpg';
+import { FeeScheduleCard } from '../components/public/FeeScheduleCard';
 
 export function HomePage() {
   const { data, loading } = useSqps();
   const [selectedCampusId, setSelectedCampusId] = useState<string | null>(null);
+  const [feeCampusId, setFeeCampusId] = useState<string | null>(null);
+  const [programTab, setProgramTab] = useState<'TK' | 'SD'>('TK');
 
   const org = data?.organization;
   const campuses = data?.campuses || [];
   const levels = data?.education_levels || [];
   const units = data?.units || [];
   const contacts = data?.contacts || [];
-  const programs = data?.programs || [];
+  const fees = data?.fees || [];
+  const brochures = data?.brochures || [];
   const articles = data?.articles || [];
   const announcements = data?.announcements || [];
   const sections = data?.sections || [];
 
   usePageSeo({
-    title: `${org?.official_name || "Sekolah Qur'an Para Sahabat"} (${org?.abbreviation || 'SQPS'}) — Jaringan Pendidikan Islam Berbasis Al-Qur'an`,
+    title: `${org?.official_name || "Sekolah Qur'an Para Sahabat"} (${org?.abbreviation || 'SQPS'}) — TK, SD, SMP & SMA Non Asrama`,
     description:
       org?.description ||
-      'Jaringan sekolah Islam berbasis Al-Qur’an jenjang TK, SD, SMP, dan SMA di Pelayangan, Kampung Baru, dan Muara Bulian.',
+      'Jaringan sekolah Islam berbasis Al-Qur’an jenjang TK, SD, SMP, dan SMA Non Asrama di Pelayangan, Kampung Baru, dan Muara Bulian. SPMB 2027/2028 dibuka.',
   });
 
   const activeCampusPreview = useMemo(() => {
@@ -50,6 +57,13 @@ export function HomePage() {
     }
     return campuses[0] || null;
   }, [campuses, selectedCampusId]);
+
+  const activeFeeCampus = useMemo(() => {
+    if (feeCampusId) {
+      return campuses.find((c) => c.id === feeCampusId) || campuses[0] || null;
+    }
+    return campuses[0] || null;
+  }, [campuses, feeCampusId]);
 
   const heroSection = sections.find((s) => s.section_type === 'hero');
   const heroPayload = (heroSection?.published_payload || {}) as {
@@ -66,9 +80,8 @@ export function HomePage() {
   const heroSubheadline =
     heroPayload.subheadline ||
     org?.hero_subheadline ||
-    'Pendidikan yang menumbuhkan iman, membentuk karakter, mengembangkan potensi, dan mendekatkan anak kepada Al-Qur’an.';
+    'Sekolah Qur’an Para Sahabat (SQPS) menyelenggarakan pendidikan TK, SD, SMP, dan SMA Non Asrama yang memadukan adab, tahsin & tahfizh terukur, bahasa Arab aktif, akademik, dan pengembangan karakter.';
 
-  // Custom published rich-text sections added via Smart CMS
   const customPublishedSections = sections.filter(
     (s) => s.campus_id === null && s.section_type === 'rich_text' && s.publication_status === 'published'
   );
@@ -76,10 +89,10 @@ export function HomePage() {
   if (loading && !data) {
     return (
       <PublicLayout>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 space-y-6">
-          <div className="h-10 w-2/3 bg-[#172B3A]/8 rounded animate-pulse" />
-          <div className="h-5 w-1/2 bg-[#172B3A]/6 rounded animate-pulse" />
-          <div className="h-[380px] w-full bg-[#172B3A]/6 rounded-lg animate-pulse" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-5">
+          <div className="h-9 w-2/3 bg-[#003D25]/10 rounded animate-pulse" />
+          <div className="h-5 w-1/2 bg-[#003D25]/8 rounded animate-pulse" />
+          <div className="h-[320px] w-full bg-[#F5F8F5] rounded-xl animate-pulse" />
         </div>
       </PublicLayout>
     );
@@ -87,160 +100,189 @@ export function HomePage() {
 
   return (
     <PublicLayout>
-      {/* 01. CINEMATIC HERO SECTION */}
-      <section className="relative overflow-hidden bg-[#06452D] text-white">
-        {/* Background Media with Measured Contrast Scrim */}
-        <div className="absolute inset-0">
-          {org?.hero_mode === 'video' && org.hero_video_url ? (
-            <video
-              src={org.hero_video_url}
-              poster={org.hero_desktop_image_url}
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <img
-              src={org?.hero_desktop_image_url || '/src/assets/images/sqps_hero_editorial_1796345998956.jpg'}
-              alt="Ilustrasi editorial arsitektur pendidikan Sekolah Qur'an Para Sahabat"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-            />
-          )}
-          <div
-            className="absolute inset-0 bg-gradient-to-r from-[#042D1D]/92 via-[#06452D]/75 to-[#06452D]/35"
-            aria-hidden="true"
-          />
-        </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 lg:py-32">
-          <div className="max-w-3xl">
-            <p className="text-xs sm:text-sm font-medium tracking-[0.16em] uppercase text-[#C6A568]">
-              {org?.official_name || "Sekolah Qur'an Para Sahabat"} · {org?.positioning || 'Premium Islamic Education Network'}
-            </p>
-            <h1 className="font-serif-editorial text-3xl sm:text-5xl lg:text-[3.4rem] font-semibold leading-[1.14] text-white mt-4">
-              {heroHeadline}
-            </h1>
-            <p className="text-base sm:text-lg text-white/85 leading-relaxed mt-6 max-w-2xl">
-              {heroSubheadline}
-            </p>
-
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <a
-                href="#pilih-kampus"
-                className="px-6 py-3.5 text-sm font-semibold bg-[#C6A568] text-[#172B3A] rounded-md hover:bg-[#d3b67c] transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-              >
-                <span>{heroPayload.primaryCta || 'Pilih Kampus'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
-              <Link
-                to="/ppdb"
-                className="px-6 py-3.5 text-sm font-semibold bg-white/12 text-white border border-white/30 rounded-md hover:bg-white/20 transition-colors whitespace-nowrap"
-              >
-                {heroPayload.secondaryCta || 'Daftar Sekarang'}
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        {/* Actual Database Structural Strip (Zero Fabricated Metrics) */}
-        <div className="relative border-t border-white/15 bg-[#042D1D]/80 backdrop-blur-sm">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 lg:grid-cols-4 gap-6">
-            <div>
-              <p className="font-mono-data text-2xl font-medium text-[#C6A568]">{campuses.length}</p>
-              <p className="text-xs text-white/75 mt-0.5">Kampus Terintegrasi</p>
-            </div>
-            <div>
-              <p className="font-mono-data text-2xl font-medium text-[#C6A568]">{units.length}</p>
-              <p className="text-xs text-white/75 mt-0.5">Unit Pendidikan Aktif (TK–SMA)</p>
-            </div>
-            <div>
-              <p className="font-mono-data text-2xl font-medium text-[#C6A568]">{levels.length}</p>
-              <p className="text-xs text-white/75 mt-0.5">Jenjang Berkesinambungan</p>
-            </div>
-            <div>
-              <p className="font-mono-data text-2xl font-medium text-[#C6A568]">{contacts.length}</p>
-              <p className="text-xs text-white/75 mt-0.5">Kontak Admin Resmi Terverifikasi</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 02. EDITORIAL MOTTO & INSTITUTIONAL IDENTITY */}
-      <section className="py-16 lg:py-24 bg-[#FAF8F2]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            <div className="lg:col-span-5">
-              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">
-                Identitas & Motto Pendidikan
-              </p>
-              <blockquote className="mt-4 pt-6 pb-6 border-y border-[#172B3A]/15">
-                <p className="font-serif-editorial italic text-2xl sm:text-3xl text-[#06452D] leading-snug">
-                  “{org?.motto || 'Mencintai Allah dan Rasul Sekokoh Para Sahabat.'}”
-                </p>
-              </blockquote>
-              <p className="mt-5 text-sm font-semibold text-[#172B3A]">
-                {org?.tagline || 'Tumbuh dengan Adab, Cerdas dengan Ilmu, Mulia dengan Al-Qur’an.'}
-              </p>
-            </div>
-
+      {/* 01. BRIGHT PREMIUM HERO SECTION */}
+      <section className="relative bg-white border-b border-[#003D25]/10 overflow-hidden">
+        <div
+          className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#003D25] via-[#008D43] to-[#C4A353]"
+          aria-hidden="true"
+        />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Hero Editorial Copy (7 cols) */}
             <div className="lg:col-span-7 space-y-5">
-              <h2 className="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#172B3A]">
-                Satu Jaringan Pendidikan Al-Qur’an, Beragam Kampus, Satu Standar Pengasuhan.
-              </h2>
-              <p className="text-base text-[#172B3A]/80 leading-relaxed max-w-prose">
-                {org?.description}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+                <img
+                  src={org?.logo_url || OFFICIAL_ASSETS.mainLogo}
+                  alt="Logo Resmi Sekolah Qur'an Para Sahabat (TK - SD - SMP - SMA)"
+                  referrerPolicy="no-referrer"
+                  className="h-14 sm:h-16 w-auto max-w-[250px] object-contain self-start"
+                />
+                <div className="sm:pl-4 sm:border-l sm:border-[#003D25]/15 space-y-0.5">
+                  <p className="text-xs font-bold text-[#008D43]">
+                    TK, SD, SMP & SMA Non Asrama
+                  </p>
+                  <p className="text-xs font-semibold text-[#003D25]">
+                    SPMB Tahun Ajaran {OFFICIAL_BROCHURE_SPMB_2027.academicYear}
+                  </p>
+                </div>
+              </div>
+
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold leading-[1.15] text-[#003D25]">
+                {heroHeadline}
+              </h1>
+
+              <p className="text-sm sm:text-base text-[#17251D]/80 leading-relaxed max-w-2xl">
+                {heroSubheadline}
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-[#172B3A]/10">
-                <div>
-                  <p className="font-mono-data text-xs text-[#C6A568]">01</p>
-                  <h3 className="font-sans text-sm font-semibold text-[#172B3A] mt-1">Adab Sebelum Ilmu</h3>
-                  <p className="text-xs text-[#172B3A]/70 mt-1.5 leading-relaxed">
-                    Menempatkan akhlak, adab kepada Allah, Rasul, orang tua, dan guru sebagai fondasi belajar.
-                  </p>
+
+              <div className="py-3.5 px-4 rounded-xl bg-[#F5F8F5] border border-[#003D25]/10 space-y-1">
+                <p className="text-sm font-bold text-[#003D25]">
+                  “{org?.motto || 'Mencintai Allah dan Rasul Sekokoh Para Sahabat'}”
+                </p>
+                <p className="text-xs text-[#17251D]/75">
+                  {org?.tagline || 'Tumbuh dengan Adab, Cerdas dengan Ilmu, Mulia dengan Al-Qur’an.'} ·{' '}
+                  <strong className="text-[#008D43]">{OFFICIAL_BROCHURE_SPMB_2027.qualitySlogan}</strong>
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  to="/spmb"
+                  className="px-6 py-3 text-sm font-bold bg-[#008D43] text-white rounded-lg hover:bg-[#007336] transition-colors inline-flex items-center gap-2 whitespace-nowrap shadow-sm"
+                >
+                  <span>{heroPayload.secondaryCta || `Daftar SPMB ${OFFICIAL_BROCHURE_SPMB_2027.academicYear}`}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <a
+                  href="#pilih-kampus"
+                  className="px-5 py-3 text-sm font-semibold border border-[#003D25]/25 text-[#003D25] bg-white rounded-lg hover:bg-[#F5F8F5] transition-colors whitespace-nowrap"
+                >
+                  {heroPayload.primaryCta || 'Pilih Kampus SQPS'}
+                </a>
+                <a
+                  href="#biaya-pendidikan"
+                  className="px-4 py-3 text-sm font-semibold text-[#008D43] hover:underline whitespace-nowrap"
+                >
+                  Lihat Rincian Biaya
+                </a>
+              </div>
+            </div>
+
+            {/* Hero Focal Visual Anchor: Official SPMB 2027/2028 Brochure Card (5 cols) */}
+            <div className="lg:col-span-5">
+              <div className="bg-[#003D25] rounded-2xl p-4 sm:p-5 text-white border border-[#003D25]/15">
+                <div className="flex items-center justify-between gap-3 mb-3">
+                  <div>
+                    <p className="text-[11px] font-bold text-[#F5ED00]">
+                      Brosur Resmi SPMB {OFFICIAL_BROCHURE_SPMB_2027.academicYear}
+                    </p>
+                    <p className="text-xs text-white/80 mt-0.5">
+                      {OFFICIAL_BROCHURE_SPMB_2027.registrationPeriod}
+                    </p>
+                  </div>
+                  <div className="bg-white rounded-lg px-2.5 py-1.5 shrink-0 shadow-sm">
+                    <img
+                      src={org?.logo_url || OFFICIAL_ASSETS.mainLogo}
+                      alt="Logo Resmi Sekolah Qur'an Para Sahabat"
+                      referrerPolicy="no-referrer"
+                      className="h-10 sm:h-11 w-auto max-w-[155px] object-contain"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <p className="font-mono-data text-xs text-[#C6A568]">02</p>
-                  <h3 className="font-sans text-sm font-semibold text-[#172B3A] mt-1">Keteladanan Pendidik</h3>
-                  <p className="text-xs text-[#172B3A]/70 mt-1.5 leading-relaxed">
-                    Pembinaan karakter tumbuh melalui contoh nyata keseharian guru yang hangat dan ramah anak.
-                  </p>
+                <div className="rounded-xl overflow-hidden bg-white aspect-[4/3] sm:aspect-[16/11]">
+                  <img
+                    src={org?.hero_desktop_image_url || OFFICIAL_ASSETS.spmbBrochure2027}
+                    alt="Brosur Resmi SPMB Sekolah Qur'an Para Sahabat Tahun Ajaran 2027/2028"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-top"
+                  />
                 </div>
-                <div>
-                  <p className="font-mono-data text-xs text-[#C6A568]">03</p>
-                  <h3 className="font-sans text-sm font-semibold text-[#172B3A] mt-1">Sesuai Tahapan Usia</h3>
-                  <p className="text-xs text-[#172B3A]/70 mt-1.5 leading-relaxed">
-                    Pendekatan belajar dirancang proporsional dari TK, SD, SMP, hingga SMA bersama orang tua.
-                  </p>
+                <div className="mt-3.5 flex items-center justify-between gap-3 text-xs">
+                  <a
+                    href={OFFICIAL_ASSETS.spmbBrochure2027}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-semibold text-[#F5ED00] hover:underline"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Lihat / Unduh Brosur Penuh</span>
+                  </a>
+                  <Link to="/spmb" className="font-semibold text-white hover:text-[#F5ED00]">
+                    Formulir Online →
+                  </Link>
                 </div>
               </div>
             </div>
           </div>
+
+          {/* Verified Live Database Structural Summary Strip (Zero Fabricated Counts) */}
+          <div className="mt-8 pt-6 border-t border-[#003D25]/10 grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="p-3.5 rounded-xl bg-[#F5F8F5] border border-[#003D25]/8">
+              <p className="font-mono-data text-2xl font-bold text-[#003D25]">{campuses.length}</p>
+              <p className="text-xs text-[#17251D]/75 mt-0.5">Kampus Resmi di Batang Hari</p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[#F5F8F5] border border-[#003D25]/8">
+              <p className="font-mono-data text-2xl font-bold text-[#003D25]">{units.length}</p>
+              <p className="text-xs text-[#17251D]/75 mt-0.5">Unit Pendidikan Aktif (TK–SMA)</p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[#F5F8F5] border border-[#003D25]/8">
+              <p className="font-mono-data text-2xl font-bold text-[#008D43]">{levels.length}</p>
+              <p className="text-xs text-[#17251D]/75 mt-0.5">Jenjang Non Asrama Berjenjang</p>
+            </div>
+            <div className="p-3.5 rounded-xl bg-[#F5F8F5] border border-[#003D25]/8">
+              <p className="font-mono-data text-2xl font-bold text-[#008D43]">{contacts.length}</p>
+              <p className="text-xs text-[#17251D]/75 mt-0.5">Admin WhatsApp Terverifikasi</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 03. PREMIUM INTERACTIVE MULTI-CAMPUS SELECTOR */}
-      <section id="pilih-kampus" className="py-16 lg:py-24 bg-white border-y border-[#172B3A]/10">
+      {/* 02. KENAPA MEMILIH SQPS (5 KEUNGGULAN RESMI) */}
+      <section className="py-12 lg:py-16 bg-[#F5F8F5] border-b border-[#003D25]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#172B3A]/10">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold text-[#008D43]">Kenapa Memilih Kami</p>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#003D25] mt-1">
+              Lima Pilar Utama Pendidikan Sekolah Qur’an Para Sahabat
+            </h2>
+          </div>
+
+          <div className="mt-7 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            {OFFICIAL_BROCHURE_SPMB_2027.whyChooseUs.map((item, idx) => (
+              <div
+                key={item.title}
+                className="bg-white border border-[#003D25]/10 rounded-xl p-5 flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <span className="font-mono-data text-xs font-bold text-[#C4A353]">0{idx + 1}</span>
+                  <h3 className="font-display text-sm font-bold text-[#003D25] mt-2 leading-snug">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-[#17251D]/75 mt-2 leading-relaxed">{item.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 03. JARINGAN MULTI-KAMPUS SQPS (INTERACTIVE SELECTOR) */}
+      <section id="pilih-kampus" className="py-12 lg:py-16 bg-white border-b border-[#003D25]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#003D25]/10">
             <div>
-              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">
-                Pilih Kampus SQPS
-              </p>
-              <h2 className="font-serif-editorial text-3xl sm:text-4xl font-semibold text-[#172B3A] mt-2">
-                Jaringan Kampus Sekolah Qur’an Para Sahabat
+              <p className="text-xs font-bold text-[#008D43]">Jaringan Multi-Kampus Resmi</p>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#003D25] mt-1">
+                Pilih Kampus Sekolah Qur’an Para Sahabat
               </h2>
             </div>
-            <p className="text-sm text-[#172B3A]/70 max-w-md">
-              Setiap kampus memiliki halaman resmi, unit pendidikan TK–SMA, dan layanan admin tersendiri dalam satu ekosistem terpadu.
+            <p className="text-xs sm:text-sm text-[#17251D]/70 max-w-md">
+              SQPS Pelayangan menyelenggarakan jenjang TK & SD. SQPS Kampung Baru dan SQPS Muara Bulian menyelenggarakan jenjang lengkap TK, SD, SMP, dan SMA.
             </p>
           </div>
 
-          {/* Interactive Campus Tabs + Detailed Asymmetric Showcase */}
-          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            {/* Campus List Selector (5 cols) */}
+          <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Campus Selector List (5 cols) */}
             <div className="lg:col-span-5 flex flex-col gap-3">
               {campuses.map((campus) => {
                 const campusUnits = units.filter((u) => u.campus_id === campus.id);
@@ -251,138 +293,141 @@ export function HomePage() {
                     key={campus.id}
                     type="button"
                     onClick={() => setSelectedCampusId(campus.id)}
-                    className={`w-full text-left p-5 rounded-lg border transition-all duration-150 ${
+                    className={`w-full text-left p-5 rounded-xl border transition-colors ${
                       isSelected
-                        ? 'bg-[#06452D] text-white border-[#06452D]'
-                        : 'bg-[#FAF8F2] text-[#172B3A] border-[#172B3A]/12 hover:border-[#06452D]/50'
+                        ? 'bg-[#003D25] text-white border-[#003D25]'
+                        : 'bg-[#F5F8F5] text-[#17251D] border-[#003D25]/12 hover:border-[#008D43]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <span
-                        className={`font-mono-data text-xs ${
-                          isSelected ? 'text-[#C6A568]' : 'text-[#172B3A]/55'
-                        }`}
-                      >
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className={`font-mono-data ${isSelected ? 'text-[#F5ED00]' : 'text-[#008D43] font-semibold'}`}>
                         {campus.code} · {campus.location_label}
                       </span>
-                      <span
-                        className={`text-xs ${
-                          isSelected ? 'text-white/80' : 'text-[#06452D]'
-                        }`}
-                      >
+                      <span className={isSelected ? 'text-white/80' : 'text-[#17251D]/65'}>
                         {formatOperationalStatus(campus.operational_status)}
                       </span>
                     </div>
-                    <h3
-                      className={`font-serif-editorial text-xl font-semibold mt-1.5 ${
-                        isSelected ? 'text-white' : 'text-[#172B3A]'
-                      }`}
-                    >
+                    <h3 className={`font-display text-lg font-bold mt-1.5 ${isSelected ? 'text-white' : 'text-[#003D25]'}`}>
                       {campus.short_name}
                     </h3>
-                    <div
-                      className={`mt-3 flex flex-wrap items-center gap-2 text-xs ${
-                        isSelected ? 'text-white/80' : 'text-[#172B3A]/65'
-                      }`}
-                    >
-                      <span>Jenjang: {campusUnits.map((u) => u.level_code).join(' · ') || 'Belum tersedia'}</span>
-                      <span aria-hidden="true">/</span>
-                      <span>{campusContacts.length} Kontak Admin</span>
+                    <p className={`text-xs mt-1 line-clamp-2 ${isSelected ? 'text-white/80' : 'text-[#17251D]/70'}`}>
+                      {campus.address || campus.location_label}
+                    </p>
+                    <div className={`mt-3 text-xs font-medium ${isSelected ? 'text-[#C4A353]' : 'text-[#003D25]'}`}>
+                      Jenjang: {campusUnits.map((u) => u.level_code).join(' · ')} ({campusContacts.length} Admin)
                     </div>
                   </button>
                 );
               })}
             </div>
 
-            {/* Selected Campus Spotlight Panel (7 cols) */}
+            {/* Active Campus Detail Card (7 cols) */}
             {activeCampusPreview && (
-              <div className="lg:col-span-7 bg-[#FAF8F2] border border-[#172B3A]/12 rounded-lg overflow-hidden flex flex-col">
-                <MediaFrame
-                  src={activeCampusPreview.hero_image_url}
-                  alt={`Ilustrasi editorial ${activeCampusPreview.full_name}`}
-                  aspectClass="aspect-[16/8]"
-                />
-                <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between gap-6">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#172B3A]/60">
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-[#06452D]" />
-                        {activeCampusPreview.location_label}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono-data">{activeCampusPreview.code}</span>
-                    </div>
-                    <h3 className="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#172B3A] mt-2">
-                      {activeCampusPreview.full_name}
-                    </h3>
-                    <p className="text-sm text-[#172B3A]/75 leading-relaxed mt-3">
-                      {activeCampusPreview.description}
-                    </p>
-
-                    {/* Dynamic Education Units for this Campus */}
-                    <div className="mt-6">
-                      <p className="text-xs font-medium text-[#172B3A]/60 mb-2.5">
-                        Unit Pendidikan di {activeCampusPreview.short_name}
+              <div className="lg:col-span-7 bg-[#F5F8F5] border border-[#003D25]/12 rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-5">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold text-[#008D43] inline-flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5" />
+                        <span>{activeCampusPreview.location_label}</span>
                       </p>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        {units
-                          .filter((u) => u.campus_id === activeCampusPreview.id)
-                          .map((unit) => (
+                      <h3 className="font-display text-2xl font-bold text-[#003D25] mt-1">
+                        {activeCampusPreview.full_name}
+                      </h3>
+                    </div>
+                    <img
+                      src={activeCampusPreview.logo_url || OFFICIAL_ASSETS.mainLogo}
+                      alt={`Logo ${activeCampusPreview.short_name}`}
+                      referrerPolicy="no-referrer"
+                      className="h-12 w-auto object-contain bg-white rounded-lg p-1.5 border border-[#003D25]/10"
+                    />
+                  </div>
+
+                  <p className="text-sm text-[#17251D]/80 leading-relaxed">
+                    {activeCampusPreview.description}
+                  </p>
+
+                  {activeCampusPreview.address && (
+                    <p className="text-xs text-[#17251D]/75 bg-white px-4 py-3 rounded-lg border border-[#003D25]/10">
+                      <strong className="text-[#003D25]">Alamat Resmi:</strong> {activeCampusPreview.address}
+                    </p>
+                  )}
+
+                  {/* Units grid for chosen campus */}
+                  <div>
+                    <p className="text-xs font-bold text-[#003D25] mb-2.5">
+                      Jenjang Pendidikan di {activeCampusPreview.short_name}
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {units
+                        .filter((u) => u.campus_id === activeCampusPreview.id)
+                        .map((unit) => {
+                          const logoInfo = getOfficialUnitLogo(unit.level_code);
+                          return (
                             <Link
                               key={unit.id}
                               to={`/kampus/${activeCampusPreview.slug}/${unit.slug}`}
-                              className="px-3.5 py-2.5 bg-white border border-[#172B3A]/12 rounded-md hover:border-[#06452D] transition-colors flex flex-col"
+                              className="p-3 bg-white border border-[#003D25]/12 rounded-lg hover:border-[#008D43] transition-colors flex flex-col items-start gap-2"
                             >
-                              <span className="text-sm font-semibold text-[#06452D]">{unit.level_code}</span>
-                              <span className="text-[11px] text-[#172B3A]/60 mt-0.5">
-                                {formatOperationalStatus(unit.operational_status)}
-                              </span>
+                              <div className={`h-8 w-full flex items-center ${logoInfo.darkBg ? 'bg-[#003D25] rounded px-1.5' : ''}`}>
+                                <img
+                                  src={unit.logo_url || logoInfo.src}
+                                  alt={unit.unit_name}
+                                  referrerPolicy="no-referrer"
+                                  className="h-7 w-auto object-contain"
+                                />
+                              </div>
+                              <div>
+                                <span className="text-sm font-bold text-[#003D25] block">{unit.level_code}</span>
+                                <span className="text-[11px] text-[#008D43]">
+                                  {formatOperationalStatus(unit.operational_status)}
+                                </span>
+                              </div>
                             </Link>
-                          ))}
-                      </div>
+                          );
+                        })}
                     </div>
                   </div>
+                </div>
 
-                  {/* Direct Campus Actions & Official Contacts */}
-                  <div className="pt-5 border-t border-[#172B3A]/10 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <Link
-                        to={`/kampus/${activeCampusPreview.slug}`}
-                        className="px-5 py-2.5 text-sm font-medium bg-[#06452D] text-white rounded-md hover:opacity-92 transition-opacity inline-flex items-center gap-2 whitespace-nowrap"
-                      >
-                        <span>Kunjungi Website Kampus</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </Link>
-                      <Link
-                        to={`/ppdb?kampus=${activeCampusPreview.slug}`}
-                        className="px-4 py-2.5 text-sm font-medium border border-[#06452D]/30 text-[#06452D] rounded-md hover:bg-white transition-colors whitespace-nowrap"
-                      >
-                        Daftar PPDB Kampus Ini
-                      </Link>
-                    </div>
-
-                    {(() => {
-                      const primaryContact = contacts.find((ct) => ct.campus_id === activeCampusPreview.id && ct.is_active);
-                      if (!primaryContact) return null;
-                      return (
-                        <a
-                          href={buildWhatsappUrl({
-                            whatsappNumber: primaryContact.whatsapp_number,
-                            campusName: activeCampusPreview.short_name,
-                            customMessage: primaryContact.default_message,
-                          })}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs font-medium text-[#06452D] hover:underline inline-flex items-center gap-1.5"
-                        >
-                          <MessageCircle className="w-3.5 h-3.5" />
-                          <span>
-                            {primaryContact.display_name}: {primaryContact.phone_number}
-                          </span>
-                        </a>
-                      );
-                    })()}
+                <div className="pt-4 border-t border-[#003D25]/10 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Link
+                      to={`/kampus/${activeCampusPreview.slug}`}
+                      className="px-5 py-2.5 text-xs sm:text-sm font-bold bg-[#003D25] text-white rounded-lg hover:opacity-95 transition-opacity inline-flex items-center gap-1.5 whitespace-nowrap"
+                    >
+                      <span>Buka Halaman Kampus</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <Link
+                      to={`/spmb?kampus=${activeCampusPreview.slug}`}
+                      className="px-4 py-2.5 text-xs sm:text-sm font-semibold border border-[#008D43] text-[#003D25] bg-white rounded-lg hover:bg-[#008D43] hover:text-white transition-colors whitespace-nowrap"
+                    >
+                      Daftar SPMB Kampus Ini
+                    </Link>
                   </div>
+
+                  {(() => {
+                    const primaryContact = contacts.find((ct) => ct.campus_id === activeCampusPreview.id && ct.is_active);
+                    if (!primaryContact) return null;
+                    return (
+                      <a
+                        href={buildWhatsappUrl({
+                          whatsappNumber: primaryContact.whatsapp_number,
+                          campusName: activeCampusPreview.short_name,
+                          customMessage: primaryContact.default_message,
+                        })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-semibold text-[#008D43] hover:underline inline-flex items-center gap-1.5"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>
+                          {primaryContact.display_name}: {primaryContact.phone_number}
+                        </span>
+                      </a>
+                    );
+                  })()}
                 </div>
               </div>
             )}
@@ -390,46 +435,64 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 04. EDUCATION LEVELS CONTINUUM (TK, SD, SMP, SMA) */}
-      <section className="py-16 lg:py-24 bg-[#FAF8F2]">
+      {/* 04. TARGET TAHFIZH BERJENJANG (TK -> SD -> SMP -> SMA + 17 JUZ MUTQIN) */}
+      <section className="py-12 lg:py-16 bg-[#003D25] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">
-              Jenjang Pendidikan Berkesinambungan
-            </p>
-            <h2 className="font-serif-editorial text-3xl sm:text-4xl font-semibold text-[#172B3A] mt-2">
-              Pendampingan Bertahap Sesuai Fitrah dan Usia Peserta Didik
-            </h2>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-7 border-b border-white/15">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold text-[#F5ED00]">Target Tahfizh Lulusan</p>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
+                Tahsin & Tahfizh Berjenjang, Terukur, dan Mutqin dari TK hingga SMA
+              </h2>
+            </div>
+            <div className="bg-white/10 border border-[#C4A353]/40 rounded-xl px-4 py-3 max-w-md">
+              <p className="text-xs font-bold text-[#F5ED00]">
+                {OFFICIAL_BROCHURE_SPMB_2027.continuousTargetTitle}
+              </p>
+              <p className="text-xs text-white/85 mt-1 leading-relaxed">
+                {OFFICIAL_BROCHURE_SPMB_2027.continuousTargetNote}
+              </p>
+            </div>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {levels.map((level, idx) => {
-              const matchingUnitsCount = units.filter((u) => u.education_level_id === level.id).length;
+          <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {OFFICIAL_BROCHURE_SPMB_2027.tahfizhTargets.map((item, idx) => {
+              const logoInfo = getOfficialUnitLogo(item.levelCode);
+              const levelObj = levels.find((l) => l.code === item.levelCode);
+              const availableCampuses = campuses.filter((c) =>
+                units.some((u) => u.campus_id === c.id && u.level_code === item.levelCode)
+              );
               return (
                 <div
-                  key={level.id}
-                  className="bg-white border border-[#172B3A]/10 rounded-lg p-6 flex flex-col justify-between gap-5"
+                  key={item.levelCode}
+                  className="bg-white text-[#17251D] rounded-xl p-5 flex flex-col justify-between gap-4"
                 >
                   <div>
-                    <div className="flex items-center justify-between text-xs text-[#172B3A]/55">
-                      <span className="font-mono-data">0{idx + 1}</span>
-                      <span>{matchingUnitsCount} Kampus</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono-data text-xs font-bold text-[#C4A353]">Tahap 0{idx + 1}</span>
+                      <span className="text-xs font-semibold text-[#008D43]">{availableCampuses.length} Kampus</span>
                     </div>
-                    <h3 className="font-serif-editorial text-2xl font-semibold text-[#06452D] mt-3">
-                      {level.name}
+                    <div className={`mt-3 h-11 flex items-center ${logoInfo.darkBg ? 'bg-[#003D25] rounded-lg px-2.5' : ''}`}>
+                      <img
+                        src={logoInfo.src}
+                        alt={`Logo ${item.levelCode} Qur'an Para Sahabat`}
+                        referrerPolicy="no-referrer"
+                        className="h-9 w-auto object-contain"
+                      />
+                    </div>
+                    <h3 className="font-display text-lg font-bold text-[#003D25] mt-3">
+                      {levelObj?.full_name || `${item.levelCode} Qur'an Para Sahabat`}
                     </h3>
-                    <p className="text-xs font-medium text-[#C6A568] mt-1">{level.age_character}</p>
-                    <p className="text-sm text-[#172B3A]/75 leading-relaxed mt-3">
-                      {level.description}
-                    </p>
+                    <p className="text-sm font-bold text-[#008D43] mt-1">{item.target}</p>
+                    <p className="text-xs text-[#17251D]/75 mt-1.5 leading-relaxed">{item.detail}</p>
                   </div>
 
-                  <div className="pt-4 border-t border-[#172B3A]/8 flex flex-wrap gap-2">
-                    {campuses.map((c) => (
+                  <div className="pt-3 border-t border-[#003D25]/10 flex flex-wrap gap-2 text-xs">
+                    {availableCampuses.map((c) => (
                       <Link
                         key={c.id}
-                        to={`/kampus/${c.slug}/${level.slug}`}
-                        className="text-xs text-[#06452D] hover:underline"
+                        to={`/kampus/${c.slug}/${item.levelCode.toLowerCase()}`}
+                        className="font-semibold text-[#003D25] hover:text-[#008D43] hover:underline"
                       >
                         {c.short_name.replace('SQPS ', '')} →
                       </Link>
@@ -442,107 +505,175 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 05. PENDIDIKAN AL-QUR'AN, ADAB & INOVASI (ASYMMETRIC EDITORIAL SPREAD) */}
-      <section className="py-16 lg:py-24 bg-white border-t border-[#172B3A]/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          {/* Spread A: Pendidikan Al-Qur'an & Adab */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-6">
-              <MediaFrame
-                src={EDITORIAL_QURAN_IMG}
-                alt="Ilustrasi editorial mushaf Al-Qur'an dan pembelajaran di SQPS"
-                aspectClass="aspect-[4/3]"
-                caption="Ilustrasi editorial pembelajaran Al-Qur'an — dapat diganti dengan dokumentasi resmi melalui Media Center."
-              />
-            </div>
-            <div className="lg:col-span-6 space-y-5">
-              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">
-                Pendidikan Al-Qur’an & Adab
-              </p>
-              <h2 className="font-serif-editorial text-3xl font-semibold text-[#172B3A]">
-                Mendekatkan Hati Anak kepada Al-Qur’an dengan Keteladanan dan Kasih Sayang
+      {/* 05. PROGRAM UNGGULAN TK (13 PROGRAM) & SD (14 PROGRAM) + JAM OPERASIONAL */}
+      <section className="py-12 lg:py-16 bg-white border-b border-[#003D25]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#003D25]/10">
+            <div>
+              <p className="text-xs font-bold text-[#008D43]">Program Pendidikan Resmi</p>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#003D25] mt-1">
+                Program Unggulan TK & SD Qur’an Para Sahabat
               </h2>
-              <p className="text-sm sm:text-base text-[#172B3A]/75 leading-relaxed">
-                Tahsin dan tahfizh di SQPS dibangun tanpa tekanan yang merusak kecintaan belajar anak. Setiap peserta didik dibimbing mengenal makhraj dengan benar, mencintai tilawah, serta menumbuhkan adab Qur’ani terhadap orang tua, guru, dan teman sebaya.
-              </p>
-              <ul className="space-y-3 pt-2 text-sm text-[#172B3A]/80">
-                <li className="flex items-start gap-3">
-                  <BookOpen className="w-4 h-4 text-[#06452D] mt-1 shrink-0" />
-                  <span>Tahsin Al-Qur’an bertahap dan tahfizh yang menghormati ritme perkembangan setiap anak.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <HeartHandshake className="w-4 h-4 text-[#06452D] mt-1 shrink-0" />
-                  <span>Pendidikan ramah anak, budaya pencegahan bullying, dan komunikasi terbuka bersama orang tua.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <GraduationCap className="w-4 h-4 text-[#06452D] mt-1 shrink-0" />
-                  <span>Penguatan Bahasa Arab dan pendidikan akademik yang terarah menuju kesiapan masa depan.</span>
-                </li>
-              </ul>
+            </div>
+
+            <div className="flex items-center gap-1 p-1 bg-[#F5F8F5] border border-[#003D25]/12 rounded-lg self-start">
+              <button
+                type="button"
+                onClick={() => setProgramTab('TK')}
+                className={`px-4 py-2 text-xs font-bold rounded-md transition-colors whitespace-nowrap ${
+                  programTab === 'TK' ? 'bg-[#003D25] text-white' : 'text-[#17251D]/75 hover:text-[#003D25]'
+                }`}
+              >
+                Program TK ({OFFICIAL_BROCHURE_SPMB_2027.tkPrograms.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setProgramTab('SD')}
+                className={`px-4 py-2 text-xs font-bold rounded-md transition-colors whitespace-nowrap ${
+                  programTab === 'SD' ? 'bg-[#003D25] text-white' : 'text-[#17251D]/75 hover:text-[#003D25]'
+                }`}
+              >
+                Program SD ({OFFICIAL_BROCHURE_SPMB_2027.sdPrograms.length})
+              </button>
             </div>
           </div>
 
-          <div className="sqps-hairline-gold" aria-hidden="true" />
-
-          {/* Spread B: Inovasi Pendidikan & Pengembangan Potensi */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-6 order-2 lg:order-1 space-y-5">
-              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">
-                Kurikulum & Pengembangan Potensi
-              </p>
-              <h2 className="font-serif-editorial text-3xl font-semibold text-[#172B3A]">
-                Menumbuhkan Nalar Ilmiah, Kreativitas, dan Kemandirian Hidup
-              </h2>
-              <p className="text-sm sm:text-base text-[#172B3A]/75 leading-relaxed">
-                Selain penguatan iman dan adab, jaringan SQPS mengembangkan program akademik, life skills, olahraga, kreativitas, hingga arsitektur program inovasi seperti STEAM, robotik, dan literasi digital yang diaktifkan secara bertahap sesuai kesiapan setiap kampus.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                {programs.slice(0, 6).map((prog) => (
+          <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {(programTab === 'TK' ? OFFICIAL_BROCHURE_SPMB_2027.tkPrograms : OFFICIAL_BROCHURE_SPMB_2027.sdPrograms).map(
+                (prog, idx) => (
                   <div
-                    key={prog.id}
-                    className="p-3.5 bg-[#FAF8F2] border border-[#172B3A]/10 rounded-md"
+                    key={prog}
+                    className="p-3.5 rounded-xl bg-[#F5F8F5] border border-[#003D25]/10 flex items-start gap-3"
                   >
-                    <p className="font-mono-data text-[11px] text-[#C6A568]">{prog.category_code}</p>
-                    <p className="text-sm font-semibold text-[#172B3A] mt-0.5">{prog.title}</p>
+                    <span className="font-mono-data text-xs font-bold text-[#008D43] mt-0.5 shrink-0">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="text-sm font-medium text-[#17251D] leading-snug">{prog}</span>
                   </div>
-                ))}
+                )
+              )}
+            </div>
+
+            {/* Official Operational Hours & Commitments Box */}
+            <div className="lg:col-span-4 space-y-4">
+              <div className="bg-[#F5F8F5] border border-[#003D25]/12 rounded-xl p-5 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#008D43]">
+                  <Clock className="w-4 h-4" />
+                  <span>Jam Operasional Belajar Resmi</span>
+                </div>
+                <div className="space-y-2.5 text-xs text-[#17251D]/85">
+                  <div className="p-3 bg-white rounded-lg border border-[#003D25]/10">
+                    <p className="font-bold text-[#003D25]">TK Qur’an Para Sahabat</p>
+                    <p className="mt-0.5">
+                      Pelayangan: {OFFICIAL_BROCHURE_SPMB_2027.operationalHours.pelayangan.TK} · Kampung Baru & Muara Bulian: {OFFICIAL_BROCHURE_SPMB_2027.operationalHours.kampungbaru.TK}
+                    </p>
+                  </div>
+                  <div className="p-3 bg-white rounded-lg border border-[#003D25]/10">
+                    <p className="font-bold text-[#003D25]">SD Qur’an Para Sahabat</p>
+                    <p className="mt-0.5">
+                      Kampung Baru & Muara Bulian: {OFFICIAL_BROCHURE_SPMB_2027.operationalHours.kampungbaru.SD} · Pelayangan: {OFFICIAL_BROCHURE_SPMB_2027.operationalHours.pelayangan.SD}
+                    </p>
+                  </div>
+                  <div className="p-3 bg-white rounded-lg border border-[#003D25]/10">
+                    <p className="font-bold text-[#003D25]">SMP & SMA Qur’an Para Sahabat</p>
+                    <p className="mt-0.5">
+                      Kampung Baru & Muara Bulian: {OFFICIAL_BROCHURE_SPMB_2027.operationalHours.kampungbaru.SMP}
+                    </p>
+                  </div>
+                </div>
               </div>
-              <div className="pt-2">
+
+              <div className="bg-[#003D25] text-white rounded-xl p-5 space-y-3">
+                <p className="text-xs font-bold text-[#F5ED00]">Komitmen Pendidikan Kami</p>
+                <ul className="space-y-2 text-sm">
+                  {OFFICIAL_BROCHURE_SPMB_2027.educationCommitments.map((c) => (
+                    <li key={c.num} className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 text-[#F5ED00] shrink-0 mt-0.5" />
+                      <span className="text-white/95">{c.title}</span>
+                    </li>
+                  ))}
+                </ul>
                 <Link
                   to="/program"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#06452D] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5ED00] hover:underline pt-1"
                 >
-                  <span>Pelajari seluruh program pendidikan SQPS</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Pelajari Selengkapnya di Halaman Program</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
-            </div>
-            <div className="lg:col-span-6 order-1 lg:order-2">
-              <MediaFrame
-                src={EDITORIAL_CRAFT_IMG}
-                alt="Ilustrasi editorial ruang belajar kreatif dan eksplorasi sains anak"
-                aspectClass="aspect-[4/3]"
-                caption="Ilustrasi editorial kegiatan eksplorasi dan kreativitas anak."
-              />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Dynamic Published Custom Sections Created via Smart CMS */}
+      {/* 06. RINCIAN BIAYA PENDIDIKAN DINAMIS PER KAMPUS (SUPABASE DRIVEN) */}
+      <section id="biaya-pendidikan" className="py-12 lg:py-16 bg-[#F5F8F5] border-b border-[#003D25]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[#003D25]/10">
+            <div>
+              <p className="text-xs font-bold text-[#008D43]">Transparansi Biaya SPMB {OFFICIAL_BROCHURE_SPMB_2027.academicYear}</p>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#003D25] mt-1">
+                Rincian Biaya Pendidikan Independen Per Kampus
+              </h2>
+              <p className="text-xs sm:text-sm text-[#17251D]/70 mt-1 max-w-2xl">
+                Setiap kampus mengelola struktur biaya secara mandiri dari database resmi. Total biaya masuk sudah mencakup SPP bulan pertama sesuai rincian masing-masing unit.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 p-1 bg-white border border-[#003D25]/12 rounded-lg self-start">
+              {campuses.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setFeeCampusId(c.id)}
+                  className={`px-3.5 py-2 text-xs font-bold rounded-md transition-colors whitespace-nowrap ${
+                    activeFeeCampus?.id === c.id
+                      ? 'bg-[#003D25] text-white'
+                      : 'text-[#17251D]/75 hover:text-[#003D25]'
+                  }`}
+                >
+                  {c.short_name.replace('SQPS ', '')}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {activeFeeCampus && (
+            <div className="mt-7 grid grid-cols-1 md:grid-cols-2 gap-5">
+              {units
+                .filter((u) => u.campus_id === activeFeeCampus.id)
+                .map((unit) => {
+                  const primaryContact =
+                    contacts.find((ct) => ct.campus_id === activeFeeCampus.id && ct.is_active) || null;
+                  return (
+                    <FeeScheduleCard
+                      key={unit.id}
+                      campus={activeFeeCampus}
+                      unit={unit}
+                      fees={fees}
+                      primaryContact={primaryContact}
+                      compact
+                    />
+                  );
+                })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Dynamic Published Custom Sections Created via Visual Smart CMS */}
       {customPublishedSections.length > 0 && (
-        <section className="py-12 bg-[#FAF8F2] border-t border-[#172B3A]/10">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <section className="py-10 bg-white border-b border-[#003D25]/10">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             {customPublishedSections.map((sec) => {
               const payload = (sec.published_payload || {}) as { bodyText?: string };
               return (
-                <div key={sec.id} className="bg-white border border-[#172B3A]/10 rounded-lg p-6 sm:p-8">
-                  <h2 className="font-serif-editorial text-2xl font-semibold text-[#172B3A]">
-                    {sec.title}
-                  </h2>
-                  {sec.subtitle && <p className="text-sm text-[#172B3A]/65 mt-1">{sec.subtitle}</p>}
+                <div key={sec.id} className="bg-[#F5F8F5] border border-[#003D25]/10 rounded-xl p-6">
+                  <h2 className="font-display text-xl font-bold text-[#003D25]">{sec.title}</h2>
+                  {sec.subtitle && <p className="text-xs text-[#17251D]/70 mt-1">{sec.subtitle}</p>}
                   {payload.bodyText && (
-                    <p className="text-sm sm:text-base text-[#172B3A]/80 mt-4 leading-relaxed whitespace-pre-line">
+                    <p className="text-sm text-[#17251D]/85 mt-3 leading-relaxed whitespace-pre-line">
                       {payload.bodyText}
                     </p>
                   )}
@@ -553,49 +684,134 @@ export function HomePage() {
         </section>
       )}
 
-      {/* 06. OUR SCHOOL, OUR STORIES */}
+      {/* 07. SPMB 2027/2028 ACTION BANNER (5 CTA BUTTONS + PERSYARATAN RESMI) */}
+      <section className="py-12 lg:py-16 bg-white border-b border-[#003D25]/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-[#003D25] text-white rounded-2xl p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <p className="text-xs font-bold text-[#F5ED00]">
+                Sistem Penerimaan Murid Baru (SPMB) · TA {OFFICIAL_BROCHURE_SPMB_2027.academicYear}
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                Telah Dibuka Pendaftaran Murid Baru TK, SD, SMP & SMA Non Asrama
+              </h2>
+              <p className="text-sm text-white/85 leading-relaxed">
+                Periode pendaftaran resmi: <strong className="text-[#F5ED00]">{OFFICIAL_BROCHURE_SPMB_2027.registrationPeriod}</strong>. Daftarkan putra-putri Anda secara daring dengan pilihan kampus dan jenjang yang sesuai.
+              </p>
+
+              {/* 5 Actionable SPMB CTA Buttons */}
+              <div className="pt-2 flex flex-wrap items-center gap-2.5">
+                <Link
+                  to="/spmb"
+                  className="px-5 py-2.5 text-xs sm:text-sm font-bold bg-[#F5ED00] text-[#003D25] rounded-lg hover:opacity-95 transition-opacity inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <span>Daftar SPMB Online</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/spmb?tab=status"
+                  className="px-4 py-2.5 text-xs sm:text-sm font-semibold bg-white/15 text-white rounded-lg hover:bg-white/25 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                  <span>Cek Status</span>
+                </Link>
+                <a
+                  href={OFFICIAL_ASSETS.spmbBrochure2027}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2.5 text-xs sm:text-sm font-semibold border border-white/30 text-white rounded-lg hover:bg-white/10 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Unduh Brosur</span>
+                </a>
+                <Link
+                  to="/brosur"
+                  className="px-4 py-2.5 text-xs sm:text-sm font-semibold border border-white/30 text-white rounded-lg hover:bg-white/10 transition-colors whitespace-nowrap"
+                >
+                  Brosur Per Kampus
+                </Link>
+                <Link
+                  to="/kontak"
+                  className="px-4 py-2.5 text-xs sm:text-sm font-semibold border border-[#C4A353]/60 text-[#F5ED00] rounded-lg hover:bg-white/10 transition-colors whitespace-nowrap"
+                >
+                  Hubungi Admin
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 bg-white text-[#17251D] rounded-xl p-5 space-y-3">
+              <p className="text-xs font-bold text-[#008D43]">Ringkasan Persyaratan SPMB TK & SD</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <p className="font-bold text-[#003D25] mb-1.5">Persyaratan TK</p>
+                  <ul className="space-y-1 text-[#17251D]/80">
+                    {OFFICIAL_BROCHURE_SPMB_2027.spmbRequirements.TK.items.map((req) => (
+                      <li key={req} className="flex items-start gap-1.5">
+                        <Check className="w-3.5 h-3.5 text-[#008D43] shrink-0 mt-0.5" />
+                        <span>{req}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <p className="font-bold text-[#003D25] mb-1.5">Persyaratan SD</p>
+                  <ul className="space-y-1 text-[#17251D]/80">
+                    {OFFICIAL_BROCHURE_SPMB_2027.spmbRequirements.SD.items.map((req) => (
+                      <li key={req} className="flex items-start gap-1.5">
+                        <Check className="w-3.5 h-3.5 text-[#008D43] shrink-0 mt-0.5" />
+                        <span>{req}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <p className="text-[11px] text-[#17251D]/70 pt-2 border-t border-[#003D25]/10">
+                Catatan kebijakan: <strong>{OFFICIAL_BROCHURE_SPMB_2027.spmbRequirements.TK.note}</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 08. GALERI KEGIATAN & OUR SCHOOL, OUR STORIES */}
       <OurSchoolStoriesSection />
 
-      {/* 07. BERITA, PENGUMUMAN & AGENDA */}
-      <section className="py-16 lg:py-24 bg-white border-t border-[#172B3A]/10">
+      {/* 09. BERITA, PENGUMUMAN & BROSUR DIGITAL */}
+      <section className="py-12 lg:py-16 bg-white border-t border-[#003D25]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-[#172B3A]/10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#003D25]/10">
             <div>
-              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">
-                Berita & Pengumuman
-              </p>
-              <h2 className="font-serif-editorial text-3xl font-semibold text-[#172B3A] mt-2">
+              <p className="text-xs font-bold text-[#008D43]">Berita & Pengumuman Resmi</p>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#003D25] mt-1">
                 Kabar Terbaru dari Jaringan Kampus SQPS
               </h2>
             </div>
             <Link
               to="/berita"
-              className="text-sm font-medium text-[#06452D] hover:underline inline-flex items-center gap-1.5"
+              className="text-xs sm:text-sm font-semibold text-[#008D43] hover:underline inline-flex items-center gap-1"
             >
               <span>Lihat Semua Berita</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-8 divide-y divide-[#172B3A]/10">
-              {articles.slice(0, 4).map((art) => (
-                <article key={art.id} className="py-6 first:pt-0 flex flex-col sm:flex-row gap-5">
-                  <div className="sm:w-48 shrink-0">
+          <div className="mt-7 grid grid-cols-1 lg:grid-cols-12 gap-7">
+            <div className="lg:col-span-8 divide-y divide-[#003D25]/10">
+              {articles.slice(0, 3).map((art) => (
+                <article key={art.id} className="py-5 first:pt-0 flex flex-col sm:flex-row gap-4">
+                  <div className="sm:w-44 shrink-0">
                     <MediaFrame
                       src={art.featured_image_url}
                       alt={art.title}
                       aspectClass="aspect-[4/3]"
-                      className="rounded-md"
+                      className="rounded-lg"
                     />
                   </div>
                   <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#172B3A]/55">
-                      <span>{art.category}</span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#17251D]/60">
+                      <span className="font-semibold text-[#008D43]">{art.category}</span>
                       <span aria-hidden="true">·</span>
-                      <span>
-                        {campuses.find((c) => c.id === art.campus_id)?.short_name || 'Website Pusat SQPS'}
-                      </span>
+                      <span>{campuses.find((c) => c.id === art.campus_id)?.short_name || 'Website Pusat SQPS'}</span>
                       <span aria-hidden="true">·</span>
                       <span className="tabular-nums">
                         {new Date(art.published_at || art.created_at).toLocaleDateString('id-ID', {
@@ -605,12 +821,12 @@ export function HomePage() {
                         })}
                       </span>
                     </div>
-                    <h3 className="font-serif-editorial text-xl font-semibold text-[#172B3A] mt-1.5">
-                      <Link to={`/berita?artikel=${art.slug}`} className="hover:text-[#06452D] transition-colors">
+                    <h3 className="font-display text-lg font-bold text-[#003D25] mt-1">
+                      <Link to={`/berita?artikel=${art.slug}`} className="hover:text-[#008D43] transition-colors">
                         {art.title}
                       </Link>
                     </h3>
-                    <p className="text-sm text-[#172B3A]/75 mt-2 line-clamp-2 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#17251D]/75 mt-1.5 line-clamp-2 leading-relaxed">
                       {art.excerpt}
                     </p>
                   </div>
@@ -618,48 +834,45 @@ export function HomePage() {
               ))}
             </div>
 
-            {/* Right Column: Official Announcements + Quick Academic Links */}
-            <div className="lg:col-span-4 space-y-6">
-              <div className="bg-[#FAF8F2] border border-[#172B3A]/12 rounded-lg p-6">
-                <p className="text-xs font-medium tracking-wider uppercase text-[#C6A568]">
-                  Pengumuman Resmi
-                </p>
-                <div className="mt-4 space-y-4 divide-y divide-[#172B3A]/10">
+            <div className="lg:col-span-4 space-y-4">
+              <div className="bg-[#F5F8F5] border border-[#003D25]/12 rounded-xl p-5">
+                <p className="text-xs font-bold text-[#008D43]">Pengumuman Resmi</p>
+                <div className="mt-3 space-y-3 divide-y divide-[#003D25]/10">
                   {announcements.map((ann) => (
-                    <div key={ann.id} className="pt-4 first:pt-0">
-                      <h3 className="text-sm font-semibold text-[#172B3A]">{ann.title}</h3>
-                      <p className="text-xs text-[#172B3A]/75 mt-1.5 leading-relaxed">{ann.body}</p>
+                    <div key={ann.id} className="pt-3 first:pt-0">
+                      <h3 className="text-sm font-bold text-[#003D25]">{ann.title}</h3>
+                      <p className="text-xs text-[#17251D]/75 mt-1 leading-relaxed">{ann.body}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3">
+              <div className="grid grid-cols-1 gap-2.5">
                 <Link
                   to="/kalender"
-                  className="p-4 bg-white border border-[#172B3A]/12 rounded-lg hover:border-[#06452D] transition-colors flex items-center justify-between gap-3"
+                  className="p-4 bg-white border border-[#003D25]/12 rounded-xl hover:border-[#008D43] transition-colors flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3">
-                    <Calendar className="w-5 h-5 text-[#06452D]" />
+                    <Calendar className="w-5 h-5 text-[#008D43]" />
                     <div>
-                      <p className="text-sm font-semibold text-[#172B3A]">Kalender Akademik</p>
-                      <p className="text-xs text-[#172B3A]/60">Agenda pendidikan & jadwal PPDB</p>
+                      <p className="text-sm font-bold text-[#003D25]">Kalender Akademik</p>
+                      <p className="text-xs text-[#17251D]/65">Agenda pendidikan & jadwal SPMB</p>
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[#06452D]" />
+                  <ArrowRight className="w-4 h-4 text-[#008D43]" />
                 </Link>
                 <Link
                   to="/brosur"
-                  className="p-4 bg-white border border-[#172B3A]/12 rounded-lg hover:border-[#06452D] transition-colors flex items-center justify-between gap-3"
+                  className="p-4 bg-white border border-[#003D25]/12 rounded-xl hover:border-[#008D43] transition-colors flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3">
-                    <FileText className="w-5 h-5 text-[#06452D]" />
+                    <FileText className="w-5 h-5 text-[#008D43]" />
                     <div>
-                      <p className="text-sm font-semibold text-[#172B3A]">Brosur Digital</p>
-                      <p className="text-xs text-[#172B3A]/60">Informasi per kampus & jenjang</p>
+                      <p className="text-sm font-bold text-[#003D25]">Brosur Digital ({brochures.length})</p>
+                      <p className="text-xs text-[#17251D]/65">Brosur resmi TA {OFFICIAL_BROCHURE_SPMB_2027.academicYear}</p>
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[#06452D]" />
+                  <ArrowRight className="w-4 h-4 text-[#008D43]" />
                 </Link>
               </div>
             </div>
@@ -667,80 +880,72 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 08. DYNAMIC MULTI-CAMPUS CONTACT CENTER & PPDB CTA */}
-      <section className="py-16 lg:py-24 bg-[#FAF8F2] border-t border-[#172B3A]/10">
+      {/* 10. CONTACT CENTER MULTI-KAMPUS RESMI */}
+      <section className="py-12 lg:py-16 bg-[#F5F8F5] border-t border-[#003D25]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-            <div className="lg:col-span-5 space-y-4">
-              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#C6A568]">
-                Contact Center Multi-Kampus
-              </p>
-              <h2 className="font-serif-editorial text-3xl font-semibold text-[#172B3A]">
-                Konsultasikan Pendidikan Putra-Putri Anda Bersama Admin Resmi Kampus
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#003D25]/10">
+            <div>
+              <p className="text-xs font-bold text-[#008D43]">Contact Center Multi-Kampus</p>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#003D25] mt-1">
+                Hubungi Admin Resmi Setiap Kampus SQPS
               </h2>
-              <p className="text-sm text-[#172B3A]/75 leading-relaxed">
-                Pilih kampus terdekat untuk mendapatkan informasi lengkap penerimaan peserta didik baru, jadwal silaturahmi, maupun rincian biaya pendidikan yang resmi dikonfirmasi.
-              </p>
-              <div className="pt-3 flex flex-wrap gap-3">
-                <Link
-                  to="/ppdb"
-                  className="px-5 py-3 text-sm font-semibold bg-[#06452D] text-white rounded-md hover:opacity-92 transition-opacity whitespace-nowrap"
-                >
-                  Mulai Pendaftaran PPDB Online
-                </Link>
-                <Link
-                  to="/kontak"
-                  className="px-5 py-3 text-sm font-medium border border-[#172B3A]/20 text-[#172B3A] rounded-md hover:bg-white transition-colors whitespace-nowrap"
-                >
-                  Lihat Semua Kontak
-                </Link>
-              </div>
             </div>
+            <Link
+              to="/kontak"
+              className="text-xs sm:text-sm font-semibold text-[#008D43] hover:underline inline-flex items-center gap-1"
+            >
+              <span>Lihat Semua Kontak & Peta</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
 
-            <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-3 gap-4">
-              {campuses.map((campus) => {
-                const campusContacts = contacts.filter((c) => c.campus_id === campus.id && c.is_active);
-                return (
-                  <div
-                    key={campus.id}
-                    className="bg-white border border-[#172B3A]/12 rounded-lg p-5 flex flex-col justify-between gap-4"
-                  >
-                    <div>
-                      <p className="font-mono-data text-[11px] text-[#172B3A]/55">{campus.code}</p>
-                      <h3 className="font-serif-editorial text-lg font-semibold text-[#172B3A] mt-0.5">
-                        {campus.short_name}
-                      </h3>
-                      <p className="text-xs text-[#172B3A]/60 mt-0.5">{campus.location_label}</p>
+          <div className="mt-7 grid grid-cols-1 md:grid-cols-3 gap-5">
+            {campuses.map((campus) => {
+              const campusContacts = contacts.filter((c) => c.campus_id === campus.id && c.is_active);
+              const campusUnits = units.filter((u) => u.campus_id === campus.id);
+              return (
+                <div
+                  key={campus.id}
+                  className="bg-white border border-[#003D25]/12 rounded-xl p-5 flex flex-col justify-between gap-4"
+                >
+                  <div>
+                    <div className="flex items-center justify-between text-xs text-[#17251D]/60">
+                      <span className="font-mono-data font-semibold text-[#008D43]">{campus.code}</span>
+                      <span>{campusUnits.map((u) => u.level_code).join(' · ')}</span>
                     </div>
-                    <div className="space-y-2 pt-3 border-t border-[#172B3A]/8">
-                      {campusContacts.length === 0 ? (
-                        <p className="text-xs text-[#172B3A]/55">Kontak belum tersedia.</p>
-                      ) : (
-                        campusContacts.map((ct) => (
-                          <a
-                            key={ct.id}
-                            href={buildWhatsappUrl({
-                              whatsappNumber: ct.whatsapp_number,
-                              campusName: campus.short_name,
-                              customMessage: ct.default_message,
-                            })}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 rounded bg-[#FAF8F2] hover:bg-[#06452D] hover:text-white transition-colors group"
-                          >
-                            <span className="font-medium truncate">{ct.display_name}</span>
-                            <span className="font-mono-data shrink-0 inline-flex items-center gap-1 text-[#06452D] group-hover:text-[#C6A568]">
-                              <Phone className="w-3 h-3" />
-                              {ct.phone_number}
-                            </span>
-                          </a>
-                        ))
-                      )}
-                    </div>
+                    <h3 className="font-display text-lg font-bold text-[#003D25] mt-1">{campus.short_name}</h3>
+                    <p className="text-xs text-[#17251D]/75 mt-1 leading-relaxed">
+                      {campus.address || campus.location_label}
+                    </p>
                   </div>
-                );
-              })}
-            </div>
+                  <div className="space-y-2 pt-3 border-t border-[#003D25]/10">
+                    {campusContacts.length === 0 ? (
+                      <p className="text-xs text-[#17251D]/60">Kontak belum tersedia.</p>
+                    ) : (
+                      campusContacts.map((ct) => (
+                        <a
+                          key={ct.id}
+                          href={buildWhatsappUrl({
+                            whatsappNumber: ct.whatsapp_number,
+                            campusName: campus.short_name,
+                            customMessage: ct.default_message,
+                          })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-between gap-2 text-xs py-2 px-3 rounded-lg bg-[#F5F8F5] hover:bg-[#008D43] hover:text-white transition-colors group"
+                        >
+                          <span className="font-semibold truncate">{ct.display_name}</span>
+                          <span className="font-mono-data shrink-0 inline-flex items-center gap-1 text-[#003D25] group-hover:text-[#F5ED00]">
+                            <Phone className="w-3 h-3" />
+                            {ct.phone_number}
+                          </span>
+                        </a>
+                      ))
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

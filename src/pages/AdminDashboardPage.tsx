@@ -16,9 +16,12 @@ import {
   ShieldAlert,
   ShieldCheck,
   Users,
+  Wallet,
 } from 'lucide-react';
 import { useSqps } from '../context/SqpsContext';
+import { OFFICIAL_ASSETS } from '../lib/officialBranding';
 import { usePageSeo } from '../lib/seo';
+import { AdminFeesModule } from '../components/admin/AdminFeesModule';
 import {
   AdminAccountsModule,
   CampusManagementModule,
@@ -39,6 +42,7 @@ type AdminTab =
   | 'overview'
   | 'campuses'
   | 'units'
+  | 'fees'
   | 'admins'
   | 'cms'
   | 'contacts'
@@ -51,7 +55,7 @@ type AdminTab =
 export function AdminDashboardPage() {
   const { campusSlug } = useParams<{ campusSlug?: string }>();
   const navigate = useNavigate();
-  const { adminSession, allowedCampuses, refreshPublicData, refreshAdminSession, logoutAdmin } = useSqps();
+  const { data, adminSession, allowedCampuses, refreshPublicData, refreshAdminSession, logoutAdmin } = useSqps();
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
 
   usePageSeo({
@@ -63,7 +67,6 @@ export function AdminDashboardPage() {
   });
 
   useEffect(() => {
-    // Re-validate session on route entry so revoked permissions take effect immediately
     if (adminSession) {
       void refreshAdminSession();
     }
@@ -73,28 +76,27 @@ export function AdminDashboardPage() {
     return <Navigate to="/admin/login" replace />;
   }
 
-  // Resolve requested campus from URL /admin/kampus/:campusSlug
   const activeCampus = useMemo(() => {
     if (!campusSlug) return null;
     return allowedCampuses.find((c) => c.slug === campusSlug) || null;
   }, [campusSlug, allowedCampuses]);
 
-  // Strict Cross-Campus & Global Scope Route Protection (Frontend guard paired with HTTP 403 backend!)
+  // Strict Cross-Campus & Global Scope Route Protection (Frontend guard paired with HTTP 403 backend)
   const isUnauthorizedGlobal = !campusSlug && !adminSession.is_super_admin;
   const isUnauthorizedCampusUrl = Boolean(campusSlug && !activeCampus);
 
   if (isUnauthorizedGlobal || isUnauthorizedCampusUrl) {
     const firstAllowedSlug = allowedCampuses[0]?.slug;
     return (
-      <div className="min-h-screen bg-[#FAF8F2] flex items-center justify-center p-6">
-        <div className="max-w-lg w-full bg-white border border-red-200 rounded-xl p-8 space-y-5 text-center">
+      <div className="min-h-screen bg-[#F5F8F5] flex items-center justify-center p-6">
+        <div className="max-w-lg w-full bg-white border border-red-200 rounded-2xl p-8 space-y-5 text-center">
           <ShieldAlert className="w-10 h-10 text-red-700 mx-auto" />
           <div>
-            <p className="font-mono-data text-xs text-red-700">HTTP 403 · ACCESS DENIED</p>
-            <h1 className="font-serif-editorial text-2xl font-semibold text-[#172B3A] mt-1">
+            <p className="font-mono-data text-xs text-red-700 font-semibold">HTTP 403 · ACCESS DENIED</p>
+            <h1 className="font-display text-2xl font-extrabold text-[#003D25] mt-1">
               Akses Dashboard Ditolak
             </h1>
-            <p className="text-xs text-[#172B3A]/75 mt-2 leading-relaxed">
+            <p className="text-xs text-[#17251D]/75 mt-2 leading-relaxed">
               {isUnauthorizedGlobal
                 ? 'Halaman Website Pusat dan SQPS Central Command Center hanya dapat diakses oleh Super Admin Pusat.'
                 : `Akun Anda (${adminSession.primary_role}) tidak memiliki penugasan aktif untuk mengelola kampus "/admin/kampus/${campusSlug}". Isolasi data antar kampus ditegakkan pada antarmuka maupun backend API.`}
@@ -104,14 +106,14 @@ export function AdminDashboardPage() {
             {firstAllowedSlug && (
               <Link
                 to={`/admin/kampus/${firstAllowedSlug}`}
-                className="px-4 py-2.5 text-xs font-semibold bg-[#06452D] text-white rounded-md"
+                className="px-4 py-2.5 text-xs font-semibold bg-[#008D43] text-white rounded-lg"
               >
                 Kembali ke Dashboard Kampus Saya
               </Link>
             )}
             <Link
               to="/"
-              className="px-4 py-2.5 text-xs font-medium border border-[#172B3A]/20 rounded-md text-[#172B3A]"
+              className="px-4 py-2.5 text-xs font-semibold border border-[#003D25]/20 rounded-lg text-[#003D25]"
             >
               Ke Website Publik
             </Link>
@@ -128,18 +130,31 @@ export function AdminDashboardPage() {
     adminSession.assignments.some(
       (a) => a.is_active && (a.role_code === 'CAMPUS_ADMIN' || a.role_code === 'PPDB_ADMIN')
     );
+  const canManageFees =
+    adminSession.is_super_admin ||
+    adminSession.assignments.some(
+      (a) =>
+        a.is_active &&
+        (a.role_code === 'CAMPUS_ADMIN' || a.role_code === 'EDUCATION_ADMIN' || a.role_code === 'PPDB_ADMIN')
+    );
 
-  const sidebarItems: Array<{ id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }>; visible: boolean }> = [
+  const sidebarItems: Array<{
+    id: AdminTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    visible: boolean;
+  }> = [
     { id: 'overview', label: activeCampus ? 'Ringkasan Kampus' : 'Dashboard Pusat', icon: LayoutDashboard, visible: true },
     { id: 'campuses', label: adminSession.is_super_admin ? 'Manajemen Kampus' : 'Edit Profil Kampus', icon: Building2, visible: true },
-    { id: 'units', label: 'Unit Pendidikan (TK–SMA)', icon: Layers, visible: true },
-    { id: 'admins', label: 'Manajemen Admin & RBAC', icon: Users, visible: adminSession.is_super_admin },
-    { id: 'cms', label: 'Visual Smart CMS & Tema', icon: Palette, visible: adminSession.primary_role !== 'PPDB_ADMIN' },
+    { id: 'units', label: 'Unit Pendidikan', icon: Layers, visible: true },
+    { id: 'fees', label: 'Biaya Pendidikan', icon: Wallet, visible: canManageFees },
+    { id: 'admins', label: 'Admin & Hak Akses RBAC', icon: Users, visible: adminSession.is_super_admin },
+    { id: 'cms', label: 'Tema, Logo & Visual CMS', icon: Palette, visible: adminSession.primary_role !== 'PPDB_ADMIN' },
     { id: 'contacts', label: 'Contact Center & WA', icon: Phone, visible: adminSession.primary_role !== 'CONTENT_EDITOR' },
     { id: 'social', label: 'Social Media Center', icon: Share2, visible: adminSession.primary_role !== 'PPDB_ADMIN' },
     { id: 'media', label: 'Smart Media Center', icon: ImageIcon, visible: adminSession.primary_role !== 'PPDB_ADMIN' },
-    { id: 'news', label: 'Berita & 18 Program', icon: FileText, visible: adminSession.primary_role !== 'PPDB_ADMIN' },
-    { id: 'ppdb', label: 'PPDB Center', icon: ClipboardList, visible: canViewPpdb },
+    { id: 'news', label: 'Berita, Brosur & Program', icon: FileText, visible: adminSession.primary_role !== 'PPDB_ADMIN' },
+    { id: 'ppdb', label: 'SPMB Center 2027/2028', icon: ClipboardList, visible: canViewPpdb },
     { id: 'audit', label: 'Audit Logs & Backup', icon: ShieldCheck, visible: adminSession.is_super_admin || adminSession.primary_role === 'CAMPUS_ADMIN' },
   ];
 
@@ -155,33 +170,45 @@ export function AdminDashboardPage() {
     await Promise.all([refreshPublicData(), refreshAdminSession()]);
   };
 
+  const sidebarLogoSrc = activeCampus?.logo_url || data?.organization.logo_url || OFFICIAL_ASSETS.mainLogo;
+
   return (
-    <div className="min-h-screen bg-[#FAF8F2] flex flex-col lg:flex-row">
-      {/* Left Enterprise Sidebar */}
-      <aside className="lg:w-68 shrink-0 bg-[#172B3A] text-white flex flex-col border-r border-white/10">
-        <div className="p-5 border-b border-white/10 space-y-2">
-          <p className="font-mono-data text-[10px] uppercase tracking-[0.18em] text-[#C6A568]">
-            {adminSession.is_super_admin ? 'SQPS Central Command Center' : 'SQPS Campus Dashboard'}
-          </p>
-          <p className="font-serif-editorial text-lg font-semibold leading-snug">
-            {activeCampus ? activeCampus.short_name : "Sekolah Qur'an Para Sahabat"}
-          </p>
-          <p className="text-[11px] text-white/65 truncate">
-            {adminSession.full_name} · <span className="font-mono-data text-[#C6A568]">{adminSession.primary_role}</span>
-          </p>
+    <div className="min-h-screen bg-[#F5F8F5] flex flex-col lg:flex-row">
+      {/* Left Enterprise Sidebar — Official SQPS Primary Green */}
+      <aside className="lg:w-72 shrink-0 bg-[#003D25] text-white flex flex-col border-r border-white/10">
+        <div className="p-5 border-b border-white/10 space-y-3">
+          <div className="bg-white rounded-xl px-3.5 py-2.5 flex items-center justify-center shadow-sm">
+            <img
+              src={sidebarLogoSrc}
+              alt="Logo Resmi Sekolah Qur'an Para Sahabat"
+              referrerPolicy="no-referrer"
+              className="h-12 w-auto max-w-full object-contain"
+            />
+          </div>
+          <div>
+            <p className="font-mono-data text-[10px] uppercase tracking-[0.16em] text-[#C4A353]">
+              {adminSession.is_super_admin ? 'SQPS Central Command Center' : 'SQPS Campus Dashboard'}
+            </p>
+            <p className="font-display text-base font-bold leading-snug mt-0.5">
+              {activeCampus ? activeCampus.short_name : "Sekolah Qur'an Para Sahabat"}
+            </p>
+            <p className="text-[11px] text-white/75 truncate mt-0.5">
+              {adminSession.full_name} · <span className="font-mono-data text-[#F5ED00]">{adminSession.primary_role}</span>
+            </p>
+          </div>
         </div>
 
-        {/* Dynamic Campus Switcher (Super Admin sees Central + ALL Campuses dynamically; single-campus admin sees NO switcher!) */}
+        {/* Dynamic Campus Switcher */}
         {canSwitchCampuses && (
           <div className="p-4 border-b border-white/10 space-y-1.5">
-            <label className="block text-[11px] uppercase tracking-wider text-white/55">
+            <label className="block text-[11px] uppercase tracking-wider text-white/60 font-semibold">
               Campus Switcher
             </label>
             <select
               aria-label="Pilih kampus yang dikelola"
               value={activeCampus ? activeCampus.slug : 'central'}
               onChange={(e) => handleCampusSwitch(e.target.value)}
-              className="w-full px-3 py-2 text-xs bg-[#0F1F2B] text-white border border-white/20 rounded-md"
+              className="w-full px-3 py-2 text-xs bg-[#002918] text-white border border-white/20 rounded-lg"
             >
               {adminSession.is_super_admin && (
                 <option value="central">Website Pusat & Semua Kampus</option>
@@ -206,13 +233,13 @@ export function AdminDashboardPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full px-3 py-2.5 rounded-md text-xs font-medium flex items-center gap-2.5 transition-colors text-left ${
+                  className={`w-full px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-2.5 transition-colors text-left ${
                     isActive
-                      ? 'bg-[#06452D] text-white'
-                      : 'text-white/75 hover:bg-white/8 hover:text-white'
+                      ? 'bg-[#008D43] text-white shadow-sm'
+                      : 'text-white/80 hover:bg-white/10 hover:text-white'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0 text-[#C6A568]" />
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#F5ED00]' : 'text-[#C4A353]'}`} />
                   <span className="truncate">{item.label}</span>
                 </button>
               );
@@ -222,7 +249,7 @@ export function AdminDashboardPage() {
         <div className="p-4 border-t border-white/10 space-y-2 text-xs">
           <Link
             to={activeCampus ? `/kampus/${activeCampus.slug}` : '/'}
-            className="w-full px-3 py-2 rounded-md bg-white/8 hover:bg-white/15 text-white/90 inline-flex items-center justify-between"
+            className="w-full px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white inline-flex items-center justify-between font-medium"
           >
             <span>Lihat Website Publik</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -233,7 +260,7 @@ export function AdminDashboardPage() {
               await logoutAdmin();
               navigate('/admin/login');
             }}
-            className="w-full px-3 py-2 rounded-md text-white/70 hover:text-white hover:bg-white/8 inline-flex items-center gap-2"
+            className="w-full px-3 py-2 rounded-lg text-white/75 hover:text-white hover:bg-white/10 inline-flex items-center gap-2 font-medium"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Keluar Sesi Admin</span>
@@ -243,17 +270,16 @@ export function AdminDashboardPage() {
 
       {/* Main Dashboard Viewport */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Management Context Bar */}
-        <header className="bg-white border-b border-[#172B3A]/10 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <header className="bg-white border-b border-[#003D25]/10 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs text-[#172B3A]/60">
+            <p className="text-xs text-[#17251D]/65">
               Anda sedang mengelola:{' '}
-              <strong className="text-[#06452D]">
+              <strong className="text-[#003D25]">
                 {activeCampus ? activeCampus.full_name : 'Website Pusat & Seluruh Ekosistem SQPS'}
               </strong>
             </p>
-            <p className="text-[11px] text-[#172B3A]/50 mt-0.5">
-              Mode: <span className="font-mono-data">{adminSession.mode}</span> · Sesi terverifikasi server-side
+            <p className="text-[11px] text-[#17251D]/55 mt-0.5">
+              Mode: <span className="font-mono-data font-semibold text-[#008D43]">{adminSession.mode}</span> · Sesi terverifikasi server-side
             </p>
           </div>
 
@@ -262,7 +288,7 @@ export function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => navigate('/admin')}
-                className="px-3.5 py-2 text-xs font-medium border border-[#06452D]/30 text-[#06452D] rounded-md hover:bg-[#FAF8F2] inline-flex items-center gap-1.5 whitespace-nowrap"
+                className="px-3.5 py-2 text-xs font-semibold border border-[#003D25]/25 text-[#003D25] rounded-lg hover:bg-[#F5F8F5] inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Kembali ke Dashboard Pusat</span>
@@ -271,7 +297,6 @@ export function AdminDashboardPage() {
           </div>
         </header>
 
-        {/* Active Module Content */}
         <main className="flex-1 p-6 lg:p-8 max-w-6xl w-full">
           {activeTab === 'overview' && (
             <OverviewModule
@@ -289,6 +314,14 @@ export function AdminDashboardPage() {
           )}
           {activeTab === 'units' && (
             <EducationUnitsModule
+              session={adminSession}
+              campuses={allowedCampuses}
+              selectedCampusId={selectedCampusId}
+              onMutated={handleDataMutated}
+            />
+          )}
+          {activeTab === 'fees' && canManageFees && (
+            <AdminFeesModule
               session={adminSession}
               campuses={allowedCampuses}
               selectedCampusId={selectedCampusId}

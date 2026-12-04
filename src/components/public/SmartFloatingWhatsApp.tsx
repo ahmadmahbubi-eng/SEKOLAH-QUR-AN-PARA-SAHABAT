@@ -25,7 +25,6 @@ export function SmartFloatingWhatsApp({ activeCampus = null, activeUnit = null }
 
   const campusContacts = useMemo(() => {
     if (!targetCampus) return [];
-    // Prefer education-unit specific contacts if available, otherwise fall back to campus active contacts
     const activeForCampus = allContacts.filter((c) => c.campus_id === targetCampus.id && c.is_active);
     if (activeUnit) {
       const unitSpecific = activeForCampus.filter((c) => c.education_unit_id === activeUnit.id);
@@ -34,37 +33,35 @@ export function SmartFloatingWhatsApp({ activeCampus = null, activeUnit = null }
     return activeForCampus;
   }, [targetCampus, allContacts, activeUnit]);
 
-  const handlePrimaryButtonClick = () => {
-    // On a campus page with exactly 1 active contact, open WhatsApp directly or toggle panel smoothly
+  const singleWhatsappUrl = useMemo(() => {
     if (activeCampus && campusContacts.length === 1 && !open) {
       const single = campusContacts[0];
-      const url = buildWhatsappUrl({
+      return buildWhatsappUrl({
         whatsappNumber: single.whatsapp_number,
         campusName: activeCampus.short_name,
         educationLevelName: activeUnit?.level_name,
         customMessage: single.default_message,
       });
-      window.open(url, '_blank', 'noopener,noreferrer');
-      return;
     }
+    return null;
+  }, [activeCampus, campusContacts, open, activeUnit]);
+
+  const handlePrimaryButtonClick = () => {
     setOpen((prev) => !prev);
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end">
       {open && (
         <div
           role="dialog"
-          aria-label="SQPS Customer Care WhatsApp"
-          className="mb-3 w-[320px] sm:w-[350px] max-w-[calc(100vw-2.5rem)] bg-white border border-[#172B3A]/15 rounded-xl shadow-xl overflow-hidden"
+          aria-label="Layanan WhatsApp Resmi SQPS"
+          className="mb-3 w-[320px] sm:w-[350px] max-w-[calc(100vw-2rem)] bg-white border border-[#003D25]/15 rounded-xl shadow-xl overflow-hidden"
         >
-          {/* Header */}
-          <div className="bg-[var(--sqps-primary)] text-white px-5 py-4 flex items-start justify-between gap-3">
+          <div className="bg-[#003D25] text-white px-5 py-4 flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-medium tracking-wider uppercase text-[#C6A568]">
-                SQPS Customer Care
-              </p>
-              <p className="font-serif-editorial text-base font-semibold mt-0.5 leading-snug">
+              <p className="text-[11px] font-bold text-[#F5ED00]">Layanan Admin Resmi SQPS</p>
+              <p className="font-display text-base font-bold mt-0.5 leading-snug">
                 Assalamu’alaikum, ada yang bisa kami bantu?
               </p>
             </div>
@@ -78,19 +75,16 @@ export function SmartFloatingWhatsApp({ activeCampus = null, activeUnit = null }
             </button>
           </div>
 
-          {/* Body */}
           <div className="p-4 max-h-[60vh] overflow-y-auto">
             {!targetCampus ? (
               <div className="space-y-3">
-                <p className="text-xs text-[#172B3A]/70">
-                  Silakan pilih kampus tujuan Anda untuk terhubung langsung dengan Admin resmi kampus terkait.
+                <p className="text-xs text-[#17251D]/75">
+                  Pilih kampus SQPS untuk terhubung langsung dengan Admin resmi SPMB & informasi biaya.
                 </p>
                 {campuses.length === 0 ? (
-                  <p className="text-xs text-[#172B3A]/60 py-4 text-center">
-                    Daftar kampus belum tersedia.
-                  </p>
+                  <p className="text-xs text-[#17251D]/60 py-4 text-center">Daftar kampus belum tersedia.</p>
                 ) : (
-                  <div className="divide-y divide-[#172B3A]/10 border border-[#172B3A]/10 rounded-lg overflow-hidden">
+                  <div className="divide-y divide-[#003D25]/10 border border-[#003D25]/12 rounded-lg overflow-hidden">
                     {campuses.map((campus) => {
                       const count = allContacts.filter((c) => c.campus_id === campus.id && c.is_active).length;
                       return (
@@ -98,14 +92,14 @@ export function SmartFloatingWhatsApp({ activeCampus = null, activeUnit = null }
                           key={campus.id}
                           type="button"
                           onClick={() => setSelectedCampusId(campus.id)}
-                          className="w-full px-4 py-3 text-left bg-white hover:bg-[#FAF8F2] transition-colors flex items-center justify-between gap-3"
+                          className="w-full px-4 py-3 text-left bg-white hover:bg-[#F5F8F5] transition-colors flex items-center justify-between gap-3"
                         >
                           <div>
-                            <p className="text-sm font-semibold text-[#172B3A]">{campus.short_name}</p>
-                            <p className="text-xs text-[#172B3A]/60">{campus.location_label}</p>
+                            <p className="text-sm font-bold text-[#003D25]">{campus.short_name}</p>
+                            <p className="text-xs text-[#17251D]/65">{campus.location_label}</p>
                           </div>
-                          <span className="text-xs text-[var(--sqps-primary)] font-medium whitespace-nowrap">
-                            {count} Kontak →
+                          <span className="text-xs text-[#008D43] font-semibold whitespace-nowrap">
+                            {count} Admin →
                           </span>
                         </button>
                       );
@@ -119,26 +113,26 @@ export function SmartFloatingWhatsApp({ activeCampus = null, activeUnit = null }
                   <button
                     type="button"
                     onClick={() => setSelectedCampusId(null)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[var(--sqps-primary)] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#008D43] hover:underline"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
-                    <span>Ganti Kampus Tujuan</span>
+                    <span>Ganti Kampus</span>
                   </button>
                 )}
 
                 <div>
-                  <p className="text-sm font-semibold text-[#172B3A]">
+                  <p className="text-sm font-bold text-[#003D25]">
                     {targetCampus.short_name}
-                    {activeUnit ? ` — Jenjang ${activeUnit.level_name}` : ''}
+                    {activeUnit ? ` — ${activeUnit.level_name}` : ''}
                   </p>
-                  <p className="text-xs text-[#172B3A]/65 mt-0.5">
-                    Pilih petugas admin resmi untuk konsultasi pendidikan atau PPDB.
+                  <p className="text-xs text-[#17251D]/65 mt-0.5">
+                    Pilih admin resmi untuk informasi SPMB 2027/2028 dan rincian biaya.
                   </p>
                 </div>
 
                 {campusContacts.length === 0 ? (
-                  <div className="p-4 rounded-lg bg-[#FAF8F2] text-xs text-[#172B3A]/70">
-                    Informasi kontak WhatsApp untuk {targetCampus.short_name} belum tersedia saat ini.
+                  <div className="p-4 rounded-lg bg-[#F5F8F5] text-xs text-[#17251D]/70">
+                    Kontak WhatsApp {targetCampus.short_name} belum tersedia.
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -155,21 +149,17 @@ export function SmartFloatingWhatsApp({ activeCampus = null, activeUnit = null }
                           href={waUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center justify-between gap-3 p-3 rounded-lg border border-[#172B3A]/12 hover:border-[var(--sqps-primary)] hover:bg-[#FAF8F2] transition-colors"
+                          className="flex items-center justify-between gap-3 p-3 rounded-lg border border-[#003D25]/12 hover:border-[#008D43] hover:bg-[#F5F8F5] transition-colors"
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-[#172B3A] truncate">
-                              {contact.display_name}
-                            </p>
-                            <p className="text-xs font-mono-data text-[#172B3A]/70 mt-0.5 flex items-center gap-1.5">
-                              <Phone className="w-3 h-3 shrink-0 text-[var(--sqps-primary)]" />
+                            <p className="text-sm font-bold text-[#003D25] truncate">{contact.display_name}</p>
+                            <p className="text-xs font-mono-data text-[#008D43] mt-0.5 flex items-center gap-1.5">
+                              <Phone className="w-3 h-3 shrink-0" />
                               <span>{contact.phone_number}</span>
                             </p>
-                            <p className="text-[11px] text-[#172B3A]/55 mt-0.5 truncate">
-                              {contact.service_hours}
-                            </p>
+                            <p className="text-[11px] text-[#17251D]/60 mt-0.5 truncate">{contact.service_hours}</p>
                           </div>
-                          <ExternalLink className="w-4 h-4 text-[var(--sqps-primary)] shrink-0" />
+                          <ExternalLink className="w-4 h-4 text-[#008D43] shrink-0" />
                         </a>
                       );
                     })}
@@ -181,18 +171,32 @@ export function SmartFloatingWhatsApp({ activeCampus = null, activeUnit = null }
         </div>
       )}
 
-      {/* Minimalist Floating Trigger */}
-      <button
-        type="button"
-        onClick={handlePrimaryButtonClick}
-        aria-label="Hubungi SQPS Customer Care via WhatsApp"
-        className="h-12 px-4 rounded-full bg-[var(--sqps-primary)] text-white shadow-lg hover:opacity-95 transition-all duration-150 inline-flex items-center gap-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#06452D]"
-      >
-        <MessageCircle className="w-5 h-5 text-[#C6A568] shrink-0" />
-        <span className="hidden sm:inline whitespace-nowrap">
-          {activeCampus ? `Hubungi ${activeCampus.short_name}` : 'Customer Care'}
-        </span>
-      </button>
+      {singleWhatsappUrl ? (
+        <a
+          href={singleWhatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Hubungi Admin Resmi SQPS via WhatsApp"
+          className="h-12 px-4 rounded-full bg-[#008D43] text-white shadow-lg hover:bg-[#007336] transition-colors inline-flex items-center gap-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003D25]"
+        >
+          <MessageCircle className="w-5 h-5 text-[#F5ED00] shrink-0" />
+          <span className="hidden sm:inline whitespace-nowrap">
+            {activeCampus ? `WhatsApp ${activeCampus.short_name}` : 'WhatsApp Admin'}
+          </span>
+        </a>
+      ) : (
+        <button
+          type="button"
+          onClick={handlePrimaryButtonClick}
+          aria-label="Hubungi Admin Resmi SQPS via WhatsApp"
+          className="h-12 px-4 rounded-full bg-[#008D43] text-white shadow-lg hover:bg-[#007336] transition-colors inline-flex items-center gap-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003D25]"
+        >
+          <MessageCircle className="w-5 h-5 text-[#F5ED00] shrink-0" />
+          <span className="hidden sm:inline whitespace-nowrap">
+            {activeCampus ? `WhatsApp ${activeCampus.short_name}` : 'WhatsApp Admin'}
+          </span>
+        </button>
+      )}
     </div>
   );
 }

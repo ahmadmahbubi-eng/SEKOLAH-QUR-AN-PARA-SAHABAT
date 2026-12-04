@@ -2,13 +2,26 @@
 
 @layer base {
   :root {
-    --sqps-primary: #06452D;
-    --sqps-accent: #C6A568;
-    --sqps-ivory: #FAF8F2;
-    --sqps-navy: #172B3A;
+    --sqps-primary: #003D25;
+    --sqps-secondary: #008D43;
+    --sqps-accent: #C4A353;
+    --sqps-yellow: #F5ED00;
+    --sqps-bg: #FFFFFF;
+    --sqps-surface: #F5F8F5;
+    --sqps-ink: #17251D;
+    --sqps-heading: #003D25;
+    --sqps-header: #FFFFFF;
+    --sqps-footer: #003D25;
+    --sqps-sidebar: #003D25;
+    --sqps-button: #008D43;
+
+    /* Backward-compatible semantic aliases */
+    --sqps-ivory: var(--sqps-bg);
+    --sqps-navy: var(--sqps-ink);
     --sqps-white: #FFFFFF;
-    --sqps-display-font: "Playfair Display", Georgia, serif;
-    --sqps-body-font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+    --sqps-display-font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --sqps-body-font: "Manrope", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     --sqps-mono-font: "IBM Plex Mono", ui-monospace, monospace;
     --sqps-base-size: 16px;
   }
@@ -16,14 +29,15 @@
   html {
     font-family: var(--sqps-body-font);
     font-size: var(--sqps-base-size);
-    background-color: var(--sqps-ivory);
-    color: var(--sqps-navy);
+    background-color: var(--sqps-bg);
+    color: var(--sqps-ink);
     scroll-behavior: smooth;
   }
 
-  h1, h2, h3, .font-serif-editorial {
+  h1, h2, h3, h4, .font-display, .font-serif-editorial {
     font-family: var(--sqps-display-font);
     text-wrap: balance;
+    letter-spacing: -0.015em;
   }
 
   .font-mono-data {
@@ -47,8 +61,8 @@
   }
 }
 
-/* Subtle Islamic geometric hairline motif used sparingly for section dividers */
+/* Subtle Islamic gold divider hairline */
 .sqps-hairline-gold {
-  background: linear-gradient(90deg, transparent 0%, rgba(198, 165, 104, 0.55) 20%, rgba(198, 165, 104, 0.55) 80%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(196, 163, 83, 0.55) 20%, rgba(196, 163, 83, 0.55) 80%, transparent 100%);
   height: 1px;
 }
